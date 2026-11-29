@@ -6,10 +6,10 @@
   <title>Usta Mansur</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: --system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
     body { background: #f6f7f9; color: #1a1a1a; padding-bottom: 100px; }
     .header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #fff; position: sticky; top: 0; z-index: 10; gap: 8px; }
-    .addr-pill { background: #f1f2f4; padding: 8px 12px; border-radius: 20px; font-size: 13px; font-weight: 600; max-width: 60%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+    .addr-pill { background: #f1f2f4; padding: 8px 12px; border-radius 20px; font-size: 13px; font-weight: 600; max-width: 60%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
     .top-actions { display: flex; gap: 8px; flex-shrink: 0; }
     .circle-btn { background: #f1f2f4; border: none; padding: 8px 12px; border-radius: 20px; font-weight: 700; font-size: 13px; position: relative; cursor: pointer; }
     .badge { position: absolute; top: -4px; right: -4px; background: #ff3b30; color: #fff; font-size: 10px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 99px; display: flex; align-items: center; justify-content: center; }
@@ -237,114 +237,5 @@
         addrModalTitle: "Manzilni kiriting",
         addrModalLabel: "Tuman, ko‘cha yoki mo‘ljal:",
         addrSavePlaceholder: "Masalan: Chilonzor 5-kvartal, 12-uy",
-        addrSaveBtn: "📍 Manzilni saqlash",
-        cartModalTitle: "Savatingiz",
-        cartEmpty: "Savat hozircha bo‘sh. Kategoriyalardan xizmat tanlang.",
-        removeBtn: "O‘chirish",
-        cartCheckoutBtn: "Buyurtmani rasmiylashtirish →",
-        newOrder: "Yangi buyurtma",
-        phoneLabel: "Telefon raqamingiz:",
-        phonePlaceholder: "+998 90 123 45 67",
-        timeLabel: "Qulay vaqt:",
-        chipToday: "Bugun",
-        chipTomorrow: "Ertaga",
-        chipCustom: "Boshqa vaqt",
-        customTimePlaceholder: "Masalan: Ertaga soat 14:00 da",
-        promoLabel: "Promokod:",
-        promoPlaceholder: "MANSUR50",
-        applyPromoBtn: "Qo‘llash",
-        promoInvalid: "Bunday promokod topilmadi. Sinab ko‘ring: MANSUR50",
-        promoEmpty: "Promokod kiriting.",
-        addrLabel: "Manzil va muammo tavsifi:",
-        addrPlaceholder: "Masalan: Chilonzor 5-kvartal, kran almashtirish",
-        orderSubmitBtn: "✅ Usta chaqirish",
-        navHome: "Asosiy",
-        navOffers: "Takliflar",
-        navOrder: "Buyurtma",
-        navProfile: "Profil",
-        alertAddr: "Manzilni kiriting!",
-        alertPhone: "Telefon raqamini to‘g‘ri kiriting! Masalan: +998 90 123 45 67",
-        alertCustomTime: "Qulay vaqt yoki sanani yozing!",
-        alertOrderAddr: "Manzil va muammo tavsifini kiriting!",
-        selectedPrefix: "Tanlangan xizmatlar (",
-        selectedSuffix: " ta): ",
-        metaTime: "Vaqt",
-        metaPromo: "Promokod"
-      },
-      ru: {
-        langBtn: "RU",
-        defaultAddr: "Введите адрес",
-        searchPlaceholder: "Пол, потолок, стяжка, крыша...",
-        emptySearch: "Услуга не найдена. Попробуйте другой запрос.",
-        addedToCartToast: "Добавлено в корзину! Выберите ещё или откройте 🛒.",
-        bannerTitle: "50 000 сум",
-        bannerSub: "Скидка на первый вызов",
-        bannerPromo: "Промокод: MANSUR50",
-        catTitle: "Категории",
-        diagTag: "НЕ ЗНАЮ, ЧТО СЛОМАЛОСЬ",
-        diagTitle: "Диагностика: Осмотр мастера",
-        diagPriceBtn: "50 000 сум →",
-        diagName: "🔎 Диагностика и осмотр",
-        diagPrice: "50 000 сум",
-        offersTitle: "Специальные предложения",
-        offerBannerTitle: "Скидка 10%",
-        offerBannerSub: "На полный ремонт квартиры",
-        offerPromo: "Гарантия Уста Мансур",
-        ordersHistoryTitle: "Мои заявки",
-        newOrderFromTabBtn: "+ Новая",
-        noOrdersHistory: "Заявок пока нет. Выберите услугу и вызовите мастера.",
-        statusSent: "Отправлено",
-        profileTitle: "Сервис Уста Мансур",
-        profileDesc: "Все виды домашнего ремонта выполняются качественно и с гарантией.<br><br>📞 Связь: <b>+998 93 970 30 88</b>",
-        addrModalTitle: "Введите адрес",
-        addrModalLabel: "Район, улица или ориентир:",
-        addrSavePlaceholder: "Например: Чиланзар 5-квартал, дом 12",
-        addrSaveBtn: "📍 Сохранить адрес",
-        cartModalTitle: "Ваша корзина",
-        cartEmpty: "Корзина пока пуста. Выберите услугу из категорий.",
-        removeBtn: "Удалить",
-        cartCheckoutBtn: "Оформить заявку →",
-        newOrder: "Новая заявка",
-        phoneLabel: "Ваш номер телефона:",
-        phonePlaceholder: "+998 90 123 45 67",
-        timeLabel: "Удобное время:",
-        chipToday: "Сегодня",
-        chipTomorrow: "Завтра",
-        chipCustom: "Другое время",
-        customTimePlaceholder: "Например: Завтра в 14:00",
-        promoLabel: "Промокод:",
-        promoPlaceholder: "MANSUR50",
-        applyPromoBtn: "Применить",
-        promoInvalid: "Промокод не найден. Попробуйте: MANSUR50",
-        promoEmpty: "Введите промокод.",
-        addrLabel: "Адрес и описание проблемы:",
-        addrPlaceholder: "Например: Чиланзар 5-квартал, замена крана",
-        orderSubmitBtn: "✅ Вызвать мастера",
-        navHome: "Главная",
-        navOffers: "Акции",
-        navOrder: "Заявка",
-        navProfile: "Профиль",
-        alertAddr: "Введите адрес!",
-        alertPhone: "Введите корректный номер телефона! Например: +998 90 123 45 67",
-        alertCustomTime: "Укажите удобное время или дату!",
-        alertOrderAddr: "Введите адрес и описание проблемы!",
-        selectedPrefix: "Выбранные услуги (",
-        selectedSuffix: "): ",
-        metaTime: "Время",
-        metaPromo: "Промокод"
-      }
-    };
+      
 
-    const SERVICES = [
-      {
-        id: "electro",
-        icon: "⚡",
-        search: "elektromontaj rozetka qandil avtomat svet электромонтаж розетка люстра автомат свет",
-        uz: { name: "⚡ Elektromontaj", title: "Elektromontaj", price: "50 000 so‘mdan" },
-        ru: { name: "⚡ Электромонтаж", title: "Электромонтаж", price: "от 50 000 сум" }
-      },
-      {
-        id: "santex",
-        icon: "🚰",
-        search: "santexnika kran truba rakovina unitaz сантехника кран труба раковина унитаз",
-     
