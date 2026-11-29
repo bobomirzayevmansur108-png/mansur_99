@@ -1,210 +1,91 @@
-import asyncio
-import json
-import re
-from aiogram import Bot, Dispatcher, F
-from aiogram.filters import CommandStart
-from aiogram.types import (
-    Message,
-    CallbackQuery,
-    ReplyKeyboardMarkup,
-    KeyboardButton,
-    WebAppInfo,
-    InlineKeyboardMarkup,
-    InlineKeyboardButton,
-)
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Usta Mansur — Xizmatlar</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 16px;
+      background: #f5f7fa;
+      color: #111827;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-size: 20px;
+      margin: 0 0 6px;
+    }
+    p {
+      margin: 0;
+      color: #4b5563;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .item {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: #2563eb;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Usta Mansur</h1>
+    <p>Uyga usta chaqirish xizmati — 20 ta asosiy kategoriya bo‘yicha xizmatlar.</p>
+  </div>
 
-BOT_TOKEN = "YOUR_BOT_TOKEN_HERE"
-MASTER_CHAT_ID = -1001234567890   # Ustalar guruhi yoki usta chat ID
-ADMIN_CHAT_ID = 123456789          # Shikoyat va xavfsizlik xabarlari uchun ID
-WEB_APP_URL = "https://your-domain.com/index.html"
+  <div class="card">
+    <strong>Mashhur yo‘nalishlar:</strong>
+    <div class="grid">
+      <div class="item">⚡ Elektrik</div>
+      <div class="item">🚰 Santexnik</div>
+      <div class="item">❄️ Konditsioner</div>
+      <div class="item">🛠️ Mebel yig‘ish</div>
+      <div class="item">🎨 Bo‘yoqchi</div>
+      <div class="item">🔑 Qulf / Eshik</div>
+    </div>
+  </div>
 
-bot = Bot(token=BOT_TOKEN)
-dp = Dispatcher()
+  <button onclick="closeApp()">Menyuni yopish</button>
 
-
-def main_keyboard(lang: str = "uz") -> ReplyKeyboardMarkup:
-    if lang == "ru":
-        btn_app = "📱 Открыть сервис (20 категорий)"
-        btn_contact = "📞 Отправить номер телефона"
-        btn_uz = "🇺🇿 O‘zbekcha"
-        btn_ru = "🇷🇺 Русский"
-    else:
-        btn_app = "📱 Xizmatni ochish (20 ta kategoriya)"
-        btn_contact = "📞 Telefon raqamni yuborish"
-        btn_uz = "🇺🇿 O‘zbekcha"
-        btn_ru = "🇷🇺 Русский"
-
-    return ReplyKeyboardMarkup(
-        keyboard=[
-            [KeyboardButton(text=btn_app, web_app=WebAppInfo(url=WEB_APP_URL))],
-            [KeyboardButton(text=btn_contact, request_contact=True)],
-            [KeyboardButton(text=btn_uz), KeyboardButton(text=btn_ru)],
-        ],
-        resize_keyboard=True,
-    )
-
-
-def master_actions_kb(client_chat_id: int, phone: str) -> InlineKeyboardMarkup:
-    clean_phone = re.sub(r"[^\d+]", "", phone)
-    return InlineKeyboardMarkup(
-        inline_keyboard=[
-            [
-                InlineKeyboardButton(
-                    text="✅ Buyurtmani olish",
-                    callback_data=f"take:{client_chat_id}",
-                ),
-                InlineKeyboardButton(
-                    text="⚠️ Shikoyat / Shubha",
-                    callback_data=f"report:{client_chat_id}:{clean_phone}",
-                ),
-            ]
-        ]
-    )
-
-
-@dp.message(CommandStart())
-async def cmd_start(message: Message):
-    text = (
-        "Assalomu alaykum! <b>Ustalar 2026</b> botiga xush kelibsiz.\n"
-        "Mijoz va usta uchun qulay, xavfsiz xizmat (20 ta kategoriya).\n\n"
-        "Здравствуйте! Добро пожаловать в <b>Мастера 2026</b>.\n"
-        "Удобный и безопасный сервис для клиентов и мастеров (20 категорий)."
-    )
-    await message.answer(text, parse_mode="HTML", reply_markup=main_keyboard("uz"))
-
-
-@dp.message(F.text.in_(["🇺🇿 O‘zbekcha", "🇺🇿 Uzbek"]))
-async def switch_uz(message: Message):
-    await message.answer(
-        "Til o‘zgartirildi: <b>O‘zbekcha</b>. Pastdagi tugma orqali xizmatni oching.",
-        parse_mode="HTML",
-        reply_markup=main_keyboard("uz"),
-    )
-
-
-@dp.message(F.text.in_(["🇷🇺 Русский", "🇷🇺 Ruscha"]))
-async def switch_ru(message: Message):
-    await message.answer(
-        "Язык изменён: <b>Русский</b>. Откройте сервис кнопкой ниже.",
-        parse_mode="HTML",
-        reply_markup=main_keyboard("ru"),
-    )
-
-
-@dp.message(F.contact)
-async def handle_contact(message: Message):
-    phone = message.contact.phone_number
-    if not phone.startswith("+"):
-        phone = "+" + phone
-    await message.answer(
-        f"✅ Raqamingiz tasdiqlandi: <b>{phone}</b>\n"
-        f"✅ Номер подтверждён: <b>{phone}</b>",
-        parse_mode="HTML",
-    )
-
-
-@dp.message(F.web_app_data)
-async def handle_webapp_data(message: Message):
-    raw_data = message.web_app_data.data
-    try:
-        data = json.loads(raw_data)
-    except json.JSONDecodeError:
-        await message.answer("❌ Buyurtma ma’lumotlarini o‘qishda xatolik yuz berdi.")
-        return
-
-    lang = data.get("lang", "uz")
-    cat_name = data.get("category_uz") if lang == "uz" else data.get("category_ru")
-    phone = (data.get("phone") or "").strip()
-    address = (data.get("address") or "").strip()
-    description = (data.get("description") or "").strip()
-
-    # Xavfsizlik tekshiruvi: telefon raqam majburiy
-    if len(re.sub(r"\D", "", phone)) < 9:
-        err_msg = (
-            "⚠️ Telefon raqam noto‘g‘ri kiritildi! Iltimos, haqiqiy raqam yozing."
-            if lang == "uz"
-            else "⚠️ Неверный номер телефона! Укажите корректный номер."
-        )
-        await message.answer(err_msg)
-        return
-
-    username = f"@{message.from_user.username}" if message.from_user.username else "Username yo‘q"
-    full_name = message.from_user.full_name or "Mijoz"
-    client_id = message.from_user.id
-
-    master_text = (
-        f"🆕 <b>YANGI BUYURTMA (Ustalar 2026)</b>\n"
-        f"🛠 <b>Kategoriya:</b> {cat_name}\n"
-        f"📞 <b>Telefon raqam:</b> <code>{phone}</code>\n"
-        f"👤 <b>Mijoz:</b> {full_name} ({username})\n"
-        f"📍 <b>Manzil:</b> {address}\n"
-        f"📝 <b>Izoh / Vaqt:</b> {description}\n"
-        f"🛡 <b>Xavfsizlik:</b> Mijoz ID <code>{client_id}</code>"
-    )
-
-    await bot.send_message(
-        chat_id=MASTER_CHAT_ID,
-        text=master_text,
-        parse_mode="HTML",
-        reply_markup=master_actions_kb(client_id, phone),
-    )
-
-    client_confirm = (
-        f"✅ <b>Buyurtmangiz yuborildi!</b>\n"
-        f"🛠 Xizmat: <b>{cat_name}</b>\n"
-        f"📞 Raqamingiz: <b>{phone}</b>\n"
-        f"Ustalar tez orada siz bilan bog‘lanadi."
-        if lang == "uz"
-        else f"✅ <b>Ваша заявка отправлена!</b>\n"
-        f"🛠 Услуга: <b>{cat_name}</b>\n"
-        f"📞 Ваш телефон: <b>{phone}</b>\n"
-        f"Мастера скоро свяжутся с вами."
-    )
-    await message.answer(client_confirm, parse_mode="HTML")
-
-
-@dp.callback_query(F.data.startswith("take:"))
-async def cb_take_order(callback: CallbackQuery):
-    client_id = int(callback.data.split(":")[1])
-    master_name = callback.from_user.full_name
-    master_user = f"@{callback.from_user.username}" if callback.from_user.username else ""
-
-    await callback.message.edit_text(
-        callback.message.text + f"\n\n✅ <b>Olindi:</b> {master_name} {master_user}",
-        parse_mode="HTML",
-    )
-    try:
-        await bot.send_message(
-            chat_id=client_id,
-            text=f"🛡 <b>Xavfsizlik xabari:</b> Buyurtmangizni usta <b>{master_name}</b> {master_user} qabul qildi.",
-            parse_mode="HTML",
-        )
-    except Exception:
-        pass
-    await callback.answer("Buyurtma sizga biriktirildi!")
-
-
-@dp.callback_query(F.data.startswith("report:"))
-async def cb_report_order(callback: CallbackQuery):
-    _, client_id, phone = callback.data.split(":", 2)
-    reporter = callback.from_user.full_name
-    await bot.send_message(
-        chat_id=ADMIN_CHAT_ID,
-        text=(
-            f"🚨 <b>XAVFSIZLIK / SHIKOYAT SIGNALI</b>\n"
-            f"Usta: {reporter} (ID: <code>{callback.from_user.id}</code>)\n"
-            f"Mijoz ID: <code>{client_id}</code>\n"
-            f"Telefon: <code>{phone}</code>"
-        ),
-        parse_mode="HTML",
-    )
-    await callback.answer("Shikoyat / signal yuborildi.", show_alert=True)
-
-
-async def main():
-    await dp.start_polling(bot)
-
-
-if __name__ == "__main__":
-    asyncio.run(main())
-      
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+    function closeApp() {
+      if (tg) tg.close();
+    }
+  </script>
+</body>
+</html>
