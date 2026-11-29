@@ -89,14 +89,44 @@
       border-color: #2563eb;
       color: #1d4ed8;
     }
+    .master-box {
+      border: 1px solid #bfdbfe;
+      background: #f0f7ff;
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+    .master-row {
+      margin-top: 8px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .action-link {
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      padding: 11px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      margin-top: 10px;
+    }
+    .call-link {
+      background: #16a34a;
+      color: #fff;
+    }
+    .tg-link {
+      background: #0284c7;
+      color: #fff;
+    }
     .send-btn {
       width: 100%;
       padding: 12px;
       border: none;
       border-radius: 10px;
-      background: #16a34a;
+      background: #dc2626;
       color: #fff;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 700;
       cursor: pointer;
       margin-top: 10px;
@@ -114,13 +144,6 @@
       margin-top: 8px;
     }
     .hidden { display: none; }
-    .badge {
-      display: inline-block;
-      margin-top: 8px;
-      font-size: 13px;
-      font-weight: 700;
-      color: #2563eb;
-    }
   </style>
 </head>
 <body>
@@ -134,26 +157,28 @@
 
   <div class="card">
     <h1 id="title">Usta Mansur</h1>
-    <p id="subtitle">Uyga usta chaqirish xizmati — 20 ta kategoriya.</p>
+    <p id="subtitle">Kategoriyani tanlang va usta bilan to‘g‘ridan-to‘g‘ri bog‘laning.</p>
   </div>
 
   <div id="safetyBox" class="card hidden">
     <strong id="safetyTitle">🛡️ Xavfsizlik va shikoyat</strong>
-    <p id="safetyDesc">Muammo yoki shikoyatni yozing — adminga yuboriladi.</p>
+    <p id="safetyDesc">Muammo yoki shikoyat bo‘lsa yozing — adminga yuboriladi.</p>
     <textarea id="safetyText" rows="3" placeholder="Xabarni yozing..."></textarea>
     <button id="sendSafetyBtn" class="send-btn" onclick="sendSafety()">Shikoyatni yuborish</button>
   </div>
 
-  <div id="orderBox" class="card">
+  <div class="card">
     <strong id="catsTitle">20 ta kategoriya:</strong>
     <input id="searchInput" type="text" placeholder="Kategoriyani qidiring..." oninput="renderCats()" />
     <div id="catsList" class="cats"></div>
-    <div id="selectedLabel" class="badge">Tanlanmagan</div>
 
-    <input id="clientName" type="text" placeholder="Ismingiz" />
-    <input id="clientPhone" type="tel" placeholder="Telefon raqamingiz (+998...)" />
-    <input id="clientAddress" type="text" placeholder="Manzil (tuman, ko‘cha, uy)" />
-    <button id="submitOrderBtn" class="send-btn" onclick="sendOrder()">Buyurtma yuborish</button>
+    <div id="masterCard" class="master-box hidden">
+      <div id="masterCatTitle" style="font-weight:700; font-size:15px;"></div>
+      <div id="masterPhoneText" class="master-row"></div>
+      <div id="masterTgText" class="master-row"></div>
+      <a id="callBtn" class="action-link call-link" href="#">📞 Qo‘ng‘iroq qilish</a>
+      <a id="tgBtn" class="action-link tg-link" href="#" target="_blank">✈️ Telegram’da yozish</a>
+    </div>
   </div>
 
   <button id="closeBtn" class="close-btn" onclick="closeApp()">Menyuni yopish</button>
@@ -168,55 +193,52 @@
     let lang = "uz";
     let selectedCat = null;
 
+    // Har bir kategoriya uchun usta raqami va Telegram username'ini o'zingiznikiga almashtiring
     const categories = [
-      { id: 1, uz: "⚡ Elektrik", ru: "⚡ Электрик" },
-      { id: 2, uz: "🚰 Santexnik", ru: "🚰 Сантехник" },
-      { id: 3, uz: "❄️ Konditsioner", ru: "❄️ Кондиционер" },
-      { id: 4, uz: "🛠️ Mebel yig‘ish", ru: "🛠️ Сборка мебели" },
-      { id: 5, uz: "🎨 Bo‘yoqchi", ru: "🎨 Маляр" },
-      { id: 6, uz: "🧱 Kafelchi", ru: "🧱 Плиточник" },
-      { id: 7, uz: "🔑 Qulf / Eshik", ru: "🔑 Замки / Двери" },
-      { id: 8, uz: "🔥 Gaz / Kotyol", ru: "🔥 Газ / Котёл" },
-      { id: 9, uz: "🧺 Kir yuvish mashinasi", ru: "🧺 Стиральная машина" },
-      { id: 10, uz: "🧊 Muzlatkich ta’miri", ru: "🧊 Ремонт холодильников" },
-      { id: 11, uz: "📺 TV / Antena / Wi-Fi", ru: "📺 ТВ / Антенна / Wi-Fi" },
-      { id: 12, uz: "🪚 Duradgor", ru: "🪚 Столяр" },
-      { id: 13, uz: "🪟 Deraza / Rom / Parda", ru: "🪟 Окна / Рамы / Шторы" },
-      { id: 14, uz: "🏗️ Payvandchi (Svarka)", ru: "🏗️ Сварщик" },
-      { id: 15, uz: "🧹 Umumiy tozalash", ru: "🧹 Генеральная уборка" },
-      { id: 16, uz: "🌿 Bog‘ / Hovli ishlari", ru: "🌿 Сад / Двор" },
-      { id: 17, uz: "🚚 Yuk tashish / Usta", ru: "🚚 Грузчики / Мастер" },
-      { id: 18, uz: "📹 Kamera / Signalizatsiya", ru: "📹 Камеры / Охрана" },
-      { id: 19, uz: "🏠 Tom / Gipsokarton", ru: "🏠 Крыша / Гипсокартон" },
-      { id: 20, uz: "🔧 Boshqa xizmatlar", ru: "🔧 Другие услуги" }
+      { id: 1,  uz: "⚡ Elektrik", ru: "⚡ Электрик", phone: "+998901234567", tgUser: "usta_mansur_uz" },
+      { id: 2,  uz: "🚰 Santexnik", ru: "🚰 Сантехник", phone: "+998901234567", tgUser: "usta_mansur_uz" },
+      { id: 3,  uz: "❄️ Konditsioner", ru: "❄️ Кондиционер", phone: "+998901234567", tgUser: "usta_mansur_uz" },
+      { id: 4,  uz: "🛠️ Mebel yig‘ish", ru: "🛠️ Сборка мебели", phone: "+998901234567", tgUser: "usta_mansur_uz" },
+      { id: 5,  uz: "🎨 Bo‘yoqchi", ru: "🎨 Маляр", phone: "+998901234567", tgUser: "usta_mansur_uz" },
+      { id: 6,  uz: "🧱 Kafelchi", ru: "🧱 Плиточник", phone: "+998901234567", tgUser: "usta_mansur_uz" },
+      { id: 7,  uz: "🔑 Qulf / Eshik", ru: "🔑 Замки / Двери", phone: "+998901234567", tgUser: "usta_mansur_uz" },
+      { id: 8,  uz: "🔥 Gaz / Kotyol", ru: "🔥 Газ / Котёл", phone: "+998901234567", tgUser: "usta_mansur_uz" },
+      { id: 9,  uz: "🧺 Kir yuvish mashinasi", ru: "🧺 Стиральная машина", phone: "+998901234567", tgUser: "usta_mansur_uz" },
+      { id: 10, uz: "🧊 Muzlatkich ta’miri", ru: "🧊 Ремонт холодильников", phone: "+998901234567", tgUser: "usta_mansur_uz" },
+      { id: 11, uz: "📺 TV / Antena / Wi-Fi", ru: "📺 ТВ / Антенна / Wi-Fi", phone: "+998901234567", tgUser: "usta_mansur_uz" },
+      { id: 12, uz: "🪚 Duradgor", ru: "🪚 Столяр", phone: "+998901234567", tgUser: "usta_mansur_uz" },
+      { id: 13, uz: "🪟 Deraza / Rom / Parda", ru: "🪟 Окна / Рамы / Шторы", phone: "+998901234567", tgUser: "usta_mansur_uz" },
+      { id: 14, uz: "🏗️ Payvandchi (Svarka)", ru: "🏗️ Сварщик", phone: "+998901234567", tgUser: "usta_mansur_uz" },
+      { id: 15, uz: "🧹 Umumiy tozalash", ru: "🧹 Генеральная уборка", phone: "+998901234567", tgUser: "usta_mansur_uz" },
+      { id: 16, uz: "🌿 Bog‘ / Hovli ishlari", ru: "🌿 Сад / Двор", phone: "+998901234567", tgUser: "usta_mansur_uz" },
+      { id: 17, uz: "🚚 Yuk tashish / Usta", ru: "🚚 Грузчики / Мастер", phone: "+998901234567", tgUser: "usta_mansur_uz" },
+      { id: 18, uz: "📹 Kamera / Signalizatsiya", ru: "📹 Камеры / Охрана", phone: "+998901234567", tgUser: "usta_mansur_uz" },
+      { id: 19, uz: "🏠 Tom / Gipsokarton", ru: "🏠 Крыша / Гипсокартон", phone: "+998901234567", tgUser: "usta_mansur_uz" },
+      { id: 20, uz: "🔧 Boshqa xizmatlar", ru: "🔧 Другие услуги", phone: "+998901234567", tgUser: "usta_mansur_uz" }
     ];
 
     const i18n = {
       uz: {
         title: "Usta Mansur",
-        subtitle: "Uyga usta chaqirish xizmati — 20 ta kategoriya.",
+        subtitle: "Kategoriyani tanlang va usta bilan to‘g‘ridan-to‘g‘ri bog‘laning.",
         safetyBtn: "🛡️ Xavfsizlik",
         safetyTitle: "🛡️ Xavfsizlik va shikoyat",
-        safetyDesc: "Muammo yoki shikoyatni yozing — adminga yuboriladi.",
+        safetyDesc: "Muammo yoki shikoyat bo‘lsa yozing — adminga yuboriladi.",
         safetyPlaceholder: "Xabarni yozing...",
         sendSafetyBtn: "Shikoyatni yuborish",
         catsTitle: "20 ta kategoriya:",
         searchPlaceholder: "Kategoriyani qidiring...",
-        noneSelected: "Tanlanmagan",
-        selectedPrefix: "Tanlandi: ",
-        namePlaceholder: "Ismingiz",
-        phonePlaceholder: "Telefon raqamingiz (+998...)",
-        addressPlaceholder: "Manzil (tuman, ko‘cha, uy)",
-        submitOrderBtn: "Buyurtma yuborish",
+        phoneLabel: "📞 Usta raqami: ",
+        tgLabel: "✈️ Telegram: @",
+        callBtn: "📞 Qo‘ng‘iroq qilish",
+        tgBtn: "✈️ Telegram’da yozish",
         closeBtn: "Menyuni yopish",
-        alertCat: "Avval 20 ta kategoriyadan birini tanlang!",
-        alertFields: "Ism, telefon va manzilni to‘liq kiriting!",
-        alertSafety: "Xavfsizlik yoki shikoyat matnini kiriting!",
-        sentMsg: "Ma’lumot botga yuborildi!"
+        alertSafety: "Shikoyat yoki xavfsizlik matnini kiriting!",
+        sentMsg: "Xabar botga yuborildi!"
       },
       ru: {
         title: "Уста Мансур",
-        subtitle: "Вызов мастера на дом — 20 категорий.",
+        subtitle: "Выберите категорию и свяжитесь с мастером напрямую.",
         safetyBtn: "🛡️ Безопасность",
         safetyTitle: "🛡️ Безопасность и жалобы",
         safetyDesc: "Опишите проблему или жалобу — сообщение уйдёт админу.",
@@ -224,17 +246,13 @@
         sendSafetyBtn: "Отправить жалобу",
         catsTitle: "20 категорий:",
         searchPlaceholder: "Поиск категории...",
-        noneSelected: "Не выбрано",
-        selectedPrefix: "Выбрано: ",
-        namePlaceholder: "Ваше имя",
-        phonePlaceholder: "Номер телефона (+998...)",
-        addressPlaceholder: "Адрес (район, улица, дом)",
-        submitOrderBtn: "Отправить заказ",
+        phoneLabel: "📞 Номер мастера: ",
+        tgLabel: "✈️ Telegram: @",
+        callBtn: "📞 Позвонить",
+        tgBtn: "✈️ Написать в Telegram",
         closeBtn: "Закрыть меню",
-        alertCat: "Сначала выберите одну из 20 категорий!",
-        alertFields: "Заполните имя, телефон и адрес!",
         alertSafety: "Введите текст жалобы или безопасности!",
-        sentMsg: "Данные отправлены в бота!"
+        sentMsg: "Сообщение отправлено боту!"
       }
     };
 
@@ -252,13 +270,9 @@
       document.getElementById("sendSafetyBtn").textContent = t.sendSafetyBtn;
       document.getElementById("catsTitle").textContent = t.catsTitle;
       document.getElementById("searchInput").placeholder = t.searchPlaceholder;
-      document.getElementById("clientName").placeholder = t.namePlaceholder;
-      document.getElementById("clientPhone").placeholder = t.phonePlaceholder;
-      document.getElementById("clientAddress").placeholder = t.addressPlaceholder;
-      document.getElementById("submitOrderBtn").textContent = t.submitOrderBtn;
       document.getElementById("closeBtn").textContent = t.closeBtn;
-      updateSelectedLabel();
       renderCats();
+      renderMaster();
     }
 
     function renderCats() {
@@ -274,49 +288,32 @@
           btn.textContent = c[lang];
           btn.onclick = () => {
             selectedCat = c;
-            updateSelectedLabel();
             renderCats();
+            renderMaster();
           };
           box.appendChild(btn);
         });
     }
 
-    function updateSelectedLabel() {
+    function renderMaster() {
+      const box = document.getElementById("masterCard");
+      if (!selectedCat) {
+        box.classList.add("hidden");
+        return;
+      }
       const t = i18n[lang];
-      const el = document.getElementById("selectedLabel");
-      el.textContent = selectedCat ? (t.selectedPrefix + selectedCat[lang]) : t.noneSelected;
+      box.classList.remove("hidden");
+      document.getElementById("masterCatTitle").textContent = selectedCat[lang];
+      document.getElementById("masterPhoneText").textContent = t.phoneLabel + selectedCat.phone;
+      document.getElementById("masterTgText").textContent = t.tgLabel + selectedCat.tgUser;
+      document.getElementById("callBtn").textContent = t.callBtn;
+      document.getElementById("callBtn").href = "tel:" + selectedCat.phone.replace(/\s+/g, "");
+      document.getElementById("tgBtn").textContent = t.tgBtn;
+      document.getElementById("tgBtn").href = "https://t.me/" + selectedCat.tgUser;
     }
 
     function toggleSafety() {
       document.getElementById("safetyBox").classList.toggle("hidden");
-    }
-
-    function sendToBot(payload) {
-      if (tg && typeof tg.sendData === "function") {
-        tg.sendData(JSON.stringify(payload));
-      } else {
-        alert(i18n[lang].sentMsg + "\n" + JSON.stringify(payload));
-      }
-    }
-
-    function sendOrder() {
-      const t = i18n[lang];
-      const name = document.getElementById("clientName").value.trim();
-      const phone = document.getElementById("clientPhone").value.trim();
-      const address = document.getElementById("clientAddress").value.trim();
-
-      if (!selectedCat) return alert(t.alertCat);
-      if (!name || !phone || !address) return alert(t.alertFields);
-
-      sendToBot({
-        type: "order",
-        lang: lang,
-        category_id: selectedCat.id,
-        category: selectedCat[lang],
-        name: name,
-        phone: phone,
-        address: address
-      });
     }
 
     function sendSafety() {
@@ -324,11 +321,17 @@
       const text = document.getElementById("safetyText").value.trim();
       if (!text) return alert(t.alertSafety);
 
-      sendToBot({
+      const payload = JSON.stringify({
         type: "safety",
         lang: lang,
         message: text
       });
+
+      if (tg && typeof tg.sendData === "function") {
+        tg.sendData(payload);
+      } else {
+        alert(t.sentMsg);
+      }
       document.getElementById("safetyText").value = "";
     }
 
