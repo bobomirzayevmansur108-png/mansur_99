@@ -1,155 +1,80 @@
+import os
+import json
+import threading
+from http.server import HTTPServer, SimpleHTTPRequestHandler
 import telebot
 from telebot import types
 
-BOT_TOKEN = "9162722553:AAHq-a0hbHHhxjsUp5YlDXYgOUS8Ctj13cQ"
+TOKEN = "9162722553:AAHq-a0hbHHhxjsUp5YlDXYgOUS8Ctj13cQ"
 ADMIN_ID = 7411795364
 
-bot = telebot.TeleBot(BOT_TOKEN)
-user_orders = {}
+APP_URL = os.environ.get("RENDER_EXTERNAL_URL", "https://mansur-99.onrender.com")
 
-SERVICES = [
-    "⚡ Elektromontaj",
-    "🚿 Santexnika",
-    "🧱 Kafel va plitka",
-    "🎨 Kraska va oboy",
-    "🪚 Mebel va eshik",
-    "🔧 Boshqa remont ishlari",
-]
+bot = telebot.TeleBot(TOKEN)
 
+def run_web_server():
+    port = int(os.environ.get("PORT", 10000))
+    server = HTTPServer(("0.0.0.0", port), SimpleHTTPRequestHandler)
+    server.serve_forever()
 
-def main_menu():
-  markup = types.ReplyKeyboardMarkup(resize_keyboard=True, row_width=2)
-  buttons = [types.KeyboardButton(s) for s in SERVICES]
-  markup.add(*buttons)
-  markup.add(types.KeyboardButton("📞 Bog‘lanish"))
-  return markup
+threading.Thread(target=run_web_server, daemon=True).start()
 
+@bot.message_handler(commands=['start'])
+def start(message):
+    markup = types.ReplyKeyboardMarkup(resize_keyboard=True)
+    web_app = types.WebAppInfo(url=APP_URL)
+    markup.add(types.KeyboardButton("📱 Ilovani ochish (Usta Mansur)", web_app=web_app))
+    markup.add("⚡ Elektromontaj", "🚰 Santexnika")
+    markup.add("🧱 Kafel va plitka", "🎨 Kraska va oboy")
+    markup.add("📞 Bog'lanish")
 
-@bot.message_handler(commands=["start"])
-def start_cmd(message):
-  chat_id = message.chat.id
-  user_orders.pop(chat_id, None)
-  text = (
-      "Assalomu alaykum! 👋\n"
-      "**Barcha remont xizmatlari — Usta Mansur** botiga xush kelibsiz.\n\n"
-      "Kerakli xizmat turini tanlang:"
-  )
-  bot.send_message(chat_id, text, reply_markup=main_menu(), parse_mode="Markdown")
+    bot.send_message(
+        message.chat.id,
+        "Assalomu alaykum! 👋\n"
+        "<b>Usta Mansur</b> — uyga usta chaqirish xizmatiga xush kelibsiz!\n\n"
+        "👇 Chiroyli menyu va narxlarni ko‘rish uchun pastdagi <b>«📱 Ilovani ochish»</b> tugmasini bosing:",
+        parse_mode="HTML",
+        reply_markup=markup
+    )
 
+@bot.message_handler(content_types=['web_app_data'])
+def handle_webapp_data(message):
+    try:
+        data = json.loads(message.web_app_data.data)
+        service = data.get("service", "Ko'rsatilmagan")
+        phone = data.get("phone", "Ko'rsatilmagan")
+        address = data.get("address", "Ko'rsatilmagan")
+        user = message.from_user
+        username = f"@{user.username}" if user.username else user.first_name
 
-@bot.message_handler(func=lambda m: m.text == "📞 Bog‘lanish")
-def contact_info(message):
-  text = (
-      "📞 **Usta Mansur bilan bog‘lanish:**\n"
-      "Xizmat turini tanlab, buyurtma qoldirishingiz mumkin — siz bilan tez"
-      " orada bog‘lanamiz."
-  )
-  bot.send_message(message.chat.id, text, reply_markup=main_menu(), parse_mode="Markdown")
-
-
-@bot.message_handler(func=lambda m: m.text in SERVICES)
-def choose_service(message):
-  chat_id = message.chat.id
-  user_orders[chat_id] = {"service": message.text, "step": "phone"}
-
-  markup = types.ReplyKeyboardMarkup(resize_keyboard=True, one_time_keyboard=True)
-  markup.add(types.KeyboardButton("📱 Telefon raqamni yuborish", request_contact=True))
-  markup.add(types.KeyboardButton("⬅️ Bekor qilish"))
-
-  bot.send_message(
-      chat_id,
-      f"Tanlangan xizmat: *{message.text}*\n\n"
-      "Iltimos, telefon raqamingizni yuboring (tugmani bosing yoki raqamni"
-      " yozing):",
-      reply_markup=markup,
-      parse_mode="Markdown",
-  )
-
-
-@bot.message_handler(func=lambda m: m.text == "⬅️ Bekor qilish")
-def cancel_order(message):
-  chat_id = message.chat.id
-  user_orders.pop(chat_id, None)
-  bot.send_message(chat_id, "Buyurtma bekor qilindi.", reply_markup=main_menu())
-
-
-@bot.message_handler(content_types=["contact"])
-def handle_contact(message):
-  chat_id = message.chat.id
-  if chat_id not in user_orders or user_orders[chat_id].get("step") != "phone":
-    return
-
-  phone = message.contact.phone_number
-  user_orders[chat_id]["phone"] = phone
-  user_orders[chat_id]["step"] = "address"
-
-  markup = types.ReplyKeyboardMarkup(resize_keyboard=True, one_time_keyboard=True)
-  markup.add(types.KeyboardButton("⬅️ Bekor qilish"))
-
-  bot.send_message(
-      chat_id,
-      "Endi manzilni va qisqacha izohni yozib yuboring (masalan: *Chilonzor"
-      " 5-kvartal, 12-uy, kranni almashtirish kerak*):",
-      reply_markup=markup,
-      parse_mode="Markdown",
-  )
-
+        admin_text = (
+            "🆕 <b>YANGI BUYURTMA (Mini App)</b>\n\n"
+            f"🛠 <b>Xizmat:</b> {service}\n"
+            f"👤 <b>Mijoz:</b> {username}\n"
+            f"📱 <b>Telefon:</b> {phone}\n"
+            f"📍 <b>Manzil / Izoh:</b> {address}\n"
+            f"🆔 <b>Chat ID:</b> <code>{message.chat.id}</code>"
+        )
+        bot.send_message(ADMIN_ID, admin_text, parse_mode="HTML")
+        bot.send_message(
+            message.chat.id,
+            "✅ <b>Buyurtmangiz qabul qilindi!</b>\nUsta Mansur tez orada siz bilan bog‘lanadi.",
+            parse_mode="HTML"
+        )
+    except Exception as e:
+        bot.send_message(ADMIN_ID, f"Xatolik: {e}")
 
 @bot.message_handler(func=lambda m: True)
-def handle_text(message):
-  chat_id = message.chat.id
-  if chat_id not in user_orders:
-    bot.send_message(
-        chat_id,
-        "Buyurtma berish uchun menyudan xizmatni tanlang yoki /start bosing.",
-        reply_markup=main_menu(),
-    )
-    return
+def fallback(message):
+    if message.text == "📞 Bog'lanish":
+        bot.send_message(message.chat.id, "📞 Usta Mansur: +998 93 970 30 88")
+    else:
+        bot.send_message(
+            message.chat.id,
+            "Buyurtma berish uchun pastdagi <b>«📱 Ilovani ochish»</b> tugmasini bosing yoki /start yuboring.",
+            parse_mode="HTML"
+        )
 
-  state = user_orders[chat_id]
+print("Usta Mansur Mini App boti ishga tushdi...")
+bot.infinity_polling()
 
-  if state.get("step") == "phone":
-    state["phone"] = message.text.strip()
-    state["step"] = "address"
-    markup = types.ReplyKeyboardMarkup(resize_keyboard=True, one_time_keyboard=True)
-    markup.add(types.KeyboardButton("⬅️ Bekor qilish"))
-    bot.send_message(
-        chat_id,
-        "Endi manzilni va qisqacha izohni yozib yuboring:",
-        reply_markup=markup,
-    )
-    return
-
-  if state.get("step") == "address":
-    address = message.text.strip()
-    service = state["service"]
-    phone = state["phone"]
-    client_name = message.from_user.first_name or "Mijoz"
-    username = f"@{message.from_user.username}" if message.from_user.username else "Yo‘q"
-
-    admin_text = (
-        "🆕 **YANGI BUYURTMA (Usta Mansur)**\n\n"
-        f"🛠 **Xizmat:** {service}\n"
-        f"👤 **Mijoz:** {client_name} ({username})\n"
-        f"📱 **Telefon:** `{phone}`\n"
-        f"📍 **Manzil / Izoh:** {address}\n"
-        f"🆔 **Chat ID:** `{chat_id}`"
-    )
-
-    try:
-      bot.send_message(ADMIN_ID, admin_text, parse_mode="Markdown")
-    except Exception as e:
-      print("Adminga yuborishda xato:", e)
-
-    user_orders.pop(chat_id, None)
-    bot.send_message(
-        chat_id,
-        "✅ **Buyurtmangiz qabul qilindi!**\n"
-        "Usta Mansur tez orada siz bilan bog‘lanadi.",
-        reply_markup=main_menu(),
-        parse_mode="Markdown",
-    )
-
-
-print("Usta Mansur boti ishga tushdi...")
-bot.infinity_polling(skip_pending=True)
