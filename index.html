@@ -101,6 +101,13 @@
       font-size: 14px;
       font-weight: 600;
     }
+    .master-phone-big {
+      margin-top: 10px;
+      font-size: 22px;
+      font-weight: 800;
+      color: #16a34a;
+      letter-spacing: 0.4px;
+    }
     .action-link {
       display: block;
       text-align: center;
@@ -174,7 +181,8 @@
 
     <div id="masterCard" class="master-box hidden">
       <div id="masterCatTitle" style="font-weight:700; font-size:15px;"></div>
-      <div id="masterPhoneText" class="master-row"></div>
+      <div id="masterPhoneLabel" class="master-row"></div>
+      <div id="masterPhoneBig" class="master-phone-big"></div>
       <div id="masterTgText" class="master-row"></div>
       <a id="callBtn" class="action-link call-link" href="#">📞 Qo‘ng‘iroq qilish</a>
       <a id="tgBtn" class="action-link tg-link" href="#" target="_blank">✈️ Telegram’da yozish</a>
@@ -193,28 +201,30 @@
     let lang = "uz";
     let selectedCat = null;
 
-    // Har bir kategoriya uchun usta raqami va Telegram username'ini o'zingiznikiga almashtiring
+    const MASTER_PHONE = "+998939703088";
+    const MASTER_TG_USER = "usta_mansur_uz"; // Kerak bo'lsa o'z Telegram username'ingizga o'zgartiring
+
     const categories = [
-      { id: 1,  uz: "⚡ Elektrik", ru: "⚡ Электрик", phone: "+998901234567", tgUser: "usta_mansur_uz" },
-      { id: 2,  uz: "🚰 Santexnik", ru: "🚰 Сантехник", phone: "+998901234567", tgUser: "usta_mansur_uz" },
-      { id: 3,  uz: "❄️ Konditsioner", ru: "❄️ Кондиционер", phone: "+998901234567", tgUser: "usta_mansur_uz" },
-      { id: 4,  uz: "🛠️ Mebel yig‘ish", ru: "🛠️ Сборка мебели", phone: "+998901234567", tgUser: "usta_mansur_uz" },
-      { id: 5,  uz: "🎨 Bo‘yoqchi", ru: "🎨 Маляр", phone: "+998901234567", tgUser: "usta_mansur_uz" },
-      { id: 6,  uz: "🧱 Kafelchi", ru: "🧱 Плиточник", phone: "+998901234567", tgUser: "usta_mansur_uz" },
-      { id: 7,  uz: "🔑 Qulf / Eshik", ru: "🔑 Замки / Двери", phone: "+998901234567", tgUser: "usta_mansur_uz" },
-      { id: 8,  uz: "🔥 Gaz / Kotyol", ru: "🔥 Газ / Котёл", phone: "+998901234567", tgUser: "usta_mansur_uz" },
-      { id: 9,  uz: "🧺 Kir yuvish mashinasi", ru: "🧺 Стиральная машина", phone: "+998901234567", tgUser: "usta_mansur_uz" },
-      { id: 10, uz: "🧊 Muzlatkich ta’miri", ru: "🧊 Ремонт холодильников", phone: "+998901234567", tgUser: "usta_mansur_uz" },
-      { id: 11, uz: "📺 TV / Antena / Wi-Fi", ru: "📺 ТВ / Антенна / Wi-Fi", phone: "+998901234567", tgUser: "usta_mansur_uz" },
-      { id: 12, uz: "🪚 Duradgor", ru: "🪚 Столяр", phone: "+998901234567", tgUser: "usta_mansur_uz" },
-      { id: 13, uz: "🪟 Deraza / Rom / Parda", ru: "🪟 Окна / Рамы / Шторы", phone: "+998901234567", tgUser: "usta_mansur_uz" },
-      { id: 14, uz: "🏗️ Payvandchi (Svarka)", ru: "🏗️ Сварщик", phone: "+998901234567", tgUser: "usta_mansur_uz" },
-      { id: 15, uz: "🧹 Umumiy tozalash", ru: "🧹 Генеральная уборка", phone: "+998901234567", tgUser: "usta_mansur_uz" },
-      { id: 16, uz: "🌿 Bog‘ / Hovli ishlari", ru: "🌿 Сад / Двор", phone: "+998901234567", tgUser: "usta_mansur_uz" },
-      { id: 17, uz: "🚚 Yuk tashish / Usta", ru: "🚚 Грузчики / Мастер", phone: "+998901234567", tgUser: "usta_mansur_uz" },
-      { id: 18, uz: "📹 Kamera / Signalizatsiya", ru: "📹 Камеры / Охрана", phone: "+998901234567", tgUser: "usta_mansur_uz" },
-      { id: 19, uz: "🏠 Tom / Gipsokarton", ru: "🏠 Крыша / Гипсокартон", phone: "+998901234567", tgUser: "usta_mansur_uz" },
-      { id: 20, uz: "🔧 Boshqa xizmatlar", ru: "🔧 Другие услуги", phone: "+998901234567", tgUser: "usta_mansur_uz" }
+      { id: 1,  uz: "⚡ Elektrik", ru: "⚡ Электрик" },
+      { id: 2,  uz: "🚰 Santexnik", ru: "🚰 Сантехник" },
+      { id: 3,  uz: "❄️ Konditsioner", ru: "❄️ Кондиционер" },
+      { id: 4,  uz: "🛠️ Mebel yig‘ish", ru: "🛠️ Сборка мебели" },
+      { id: 5,  uz: "🎨 Bo‘yoqchi", ru: "🎨 Маляр" },
+      { id: 6,  uz: "🧱 Kafelchi", ru: "🧱 Плиточник" },
+      { id: 7,  uz: "🔑 Qulf / Eshik", ru: "🔑 Замки / Двери" },
+      { id: 8,  uz: "🔥 Gaz / Kotyol", ru: "🔥 Газ / Котёл" },
+      { id: 9,  uz: "🧺 Kir yuvish mashinasi", ru: "🧺 Стиральная машина" },
+      { id: 10, uz: "🧊 Muzlatkich ta’miri", ru: "🧊 Ремонт холодильников" },
+      { id: 11, uz: "📺 TV / Antena / Wi-Fi", ru: "📺 ТВ / Антенна / Wi-Fi" },
+      { id: 12, uz: "🪚 Duradgor", ru: "🪚 Столяр" },
+      { id: 13, uz: "🪟 Deraza / Rom / Parda", ru: "🪟 Окна / Рамы / Шторы" },
+      { id: 14, uz: "🏗️ Payvandchi (Svarka)", ru: "🏗️ Сварщик" },
+      { id: 15, uz: "🧹 Umumiy tozalash", ru: "🧹 Генеральная уборка" },
+      { id: 16, uz: "🌿 Bog‘ / Hovli ishlari", ru: "🌿 Сад / Двор" },
+      { id: 17, uz: "🚚 Yuk tashish / Usta", ru: "🚚 Грузчики / Мастер" },
+      { id: 18, uz: "📹 Kamera / Signalizatsiya", ru: "📹 Камеры / Охрана" },
+      { id: 19, uz: "🏠 Tom / Gipsokarton", ru: "🏠 Крыша / Гипсокартон" },
+      { id: 20, uz: "🔧 Boshqa xizmatlar", ru: "🔧 Другие услуги" }
     ];
 
     const i18n = {
@@ -228,7 +238,7 @@
         sendSafetyBtn: "Shikoyatni yuborish",
         catsTitle: "20 ta kategoriya:",
         searchPlaceholder: "Kategoriyani qidiring...",
-        phoneLabel: "📞 Usta raqami: ",
+        phoneLabel: "📞 Usta raqami:",
         tgLabel: "✈️ Telegram: @",
         callBtn: "📞 Qo‘ng‘iroq qilish",
         tgBtn: "✈️ Telegram’da yozish",
@@ -246,7 +256,7 @@
         sendSafetyBtn: "Отправить жалобу",
         catsTitle: "20 категорий:",
         searchPlaceholder: "Поиск категории...",
-        phoneLabel: "📞 Номер мастера: ",
+        phoneLabel: "📞 Номер мастера:",
         tgLabel: "✈️ Telegram: @",
         callBtn: "📞 Позвонить",
         tgBtn: "✈️ Написать в Telegram",
@@ -304,12 +314,13 @@
       const t = i18n[lang];
       box.classList.remove("hidden");
       document.getElementById("masterCatTitle").textContent = selectedCat[lang];
-      document.getElementById("masterPhoneText").textContent = t.phoneLabel + selectedCat.phone;
-      document.getElementById("masterTgText").textContent = t.tgLabel + selectedCat.tgUser;
+      document.getElementById("masterPhoneLabel").textContent = t.phoneLabel;
+      document.getElementById("masterPhoneBig").textContent = MASTER_PHONE;
+      document.getElementById("masterTgText").textContent = t.tgLabel + MASTER_TG_USER;
       document.getElementById("callBtn").textContent = t.callBtn;
-      document.getElementById("callBtn").href = "tel:" + selectedCat.phone.replace(/\s+/g, "");
+      document.getElementById("callBtn").href = "tel:" + MASTER_PHONE;
       document.getElementById("tgBtn").textContent = t.tgBtn;
-      document.getElementById("tgBtn").href = "https://t.me/" + selectedCat.tgUser;
+      document.getElementById("tgBtn").href = "https://t.me/" + MASTER_TG_USER;
     }
 
     function toggleSafety() {
