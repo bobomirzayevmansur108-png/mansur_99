@@ -6,76 +6,157 @@
   <title>Usta Mansur — Xizmatlar</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
+    * { box-sizing: border-box; }
     body {
       font-family: Arial, sans-serif;
       margin: 0;
-      padding: 16px;
-      background: #f5f7fa;
+      padding: 14px;
+      background: #f3f5f9;
       color: #111827;
     }
-    .card {
-      background: #ffffff;
-      border-radius: 14px;
-      padding: 16px;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
-      margin-bottom: 14px;
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
     }
-    h1 {
-      font-size: 20px;
-      margin: 0 0 6px;
+    .lang-box {
+      display: flex;
+      gap: 6px;
     }
-    p {
-      margin: 0;
-      color: #4b5563;
-      font-size: 14px;
-      line-height: 1.45;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-top: 12px;
-    }
-    .item {
-      background: #f9fafb;
-      border: 1px solid #e5e7eb;
-      border-radius: 10px;
-      padding: 10px;
+    .lang-btn {
+      border: 1px solid #d1d5db;
+      background: #fff;
+      color: #111827;
+      padding: 6px 10px;
+      border-radius: 8px;
       font-size: 13px;
       font-weight: 600;
+      cursor: pointer;
     }
-    button {
+    .lang-btn.active {
+      background: #2563eb;
+      color: #fff;
+      border-color: #2563eb;
+    }
+    .safety-btn {
+      border: none;
+      background: #dc2626;
+      color: #fff;
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    h1 { margin: 0 0 6px; font-size: 19px; }
+    p { margin: 0; font-size: 13px; color: #4b5563; line-height: 1.45; }
+    input, textarea {
+      width: 100%;
+      padding: 10px;
+      margin-top: 8px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    .cats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .cat-btn {
+      text-align: left;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #e5e7eb;
+      background: #f9fafb;
+      color: #111827;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .cat-btn.selected {
+      background: #eff6ff;
+      border-color: #2563eb;
+      color: #1d4ed8;
+    }
+    .send-btn {
       width: 100%;
       padding: 12px;
       border: none;
       border-radius: 10px;
-      background: #2563eb;
+      background: #16a34a;
       color: #fff;
       font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .close-btn {
+      width: 100%;
+      padding: 11px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      background: #fff;
+      color: #374151;
+      font-size: 14px;
       font-weight: 600;
       cursor: pointer;
+      margin-top: 8px;
+    }
+    .hidden { display: none; }
+    .badge {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #2563eb;
     }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>Usta Mansur</h1>
-    <p>Uyga usta chaqirish xizmati — 20 ta asosiy kategoriya bo‘yicha xizmatlar.</p>
-  </div>
-
-  <div class="card">
-    <strong>Mashhur yo‘nalishlar:</strong>
-    <div class="grid">
-      <div class="item">⚡ Elektrik</div>
-      <div class="item">🚰 Santexnik</div>
-      <div class="item">❄️ Konditsioner</div>
-      <div class="item">🛠️ Mebel yig‘ish</div>
-      <div class="item">🎨 Bo‘yoqchi</div>
-      <div class="item">🔑 Qulf / Eshik</div>
+  <div class="topbar">
+    <div class="lang-box">
+      <button id="btnUz" class="lang-btn active" onclick="setLang('uz')">🇺🇿 O‘zbekcha</button>
+      <button id="btnRu" class="lang-btn" onclick="setLang('ru')">🇷🇺 Русский</button>
     </div>
+    <button id="safetyBtn" class="safety-btn" onclick="toggleSafety()">🛡️ Xavfsizlik</button>
   </div>
 
-  <button onclick="closeApp()">Menyuni yopish</button>
+  <div class="card">
+    <h1 id="title">Usta Mansur</h1>
+    <p id="subtitle">Uyga usta chaqirish xizmati — 20 ta kategoriya.</p>
+  </div>
+
+  <div id="safetyBox" class="card hidden">
+    <strong id="safetyTitle">🛡️ Xavfsizlik va shikoyat</strong>
+    <p id="safetyDesc">Muammo yoki shikoyatni yozing — adminga yuboriladi.</p>
+    <textarea id="safetyText" rows="3" placeholder="Xabarni yozing..."></textarea>
+    <button id="sendSafetyBtn" class="send-btn" onclick="sendSafety()">Shikoyatni yuborish</button>
+  </div>
+
+  <div id="orderBox" class="card">
+    <strong id="catsTitle">20 ta kategoriya:</strong>
+    <input id="searchInput" type="text" placeholder="Kategoriyani qidiring..." oninput="renderCats()" />
+    <div id="catsList" class="cats"></div>
+    <div id="selectedLabel" class="badge">Tanlanmagan</div>
+
+    <input id="clientName" type="text" placeholder="Ismingiz" />
+    <input id="clientPhone" type="tel" placeholder="Telefon raqamingiz (+998...)" />
+    <input id="clientAddress" type="text" placeholder="Manzil (tuman, ko‘cha, uy)" />
+    <button id="submitOrderBtn" class="send-btn" onclick="sendOrder()">Buyurtma yuborish</button>
+  </div>
+
+  <button id="closeBtn" class="close-btn" onclick="closeApp()">Menyuni yopish</button>
 
   <script>
     const tg = window.Telegram && window.Telegram.WebApp;
@@ -83,9 +164,181 @@
       tg.ready();
       tg.expand();
     }
-    function closeApp() {
-      if (tg) tg.close();
+
+    let lang = "uz";
+    let selectedCat = null;
+
+    const categories = [
+      { id: 1, uz: "⚡ Elektrik", ru: "⚡ Электрик" },
+      { id: 2, uz: "🚰 Santexnik", ru: "🚰 Сантехник" },
+      { id: 3, uz: "❄️ Konditsioner", ru: "❄️ Кондиционер" },
+      { id: 4, uz: "🛠️ Mebel yig‘ish", ru: "🛠️ Сборка мебели" },
+      { id: 5, uz: "🎨 Bo‘yoqchi", ru: "🎨 Маляр" },
+      { id: 6, uz: "🧱 Kafelchi", ru: "🧱 Плиточник" },
+      { id: 7, uz: "🔑 Qulf / Eshik", ru: "🔑 Замки / Двери" },
+      { id: 8, uz: "🔥 Gaz / Kotyol", ru: "🔥 Газ / Котёл" },
+      { id: 9, uz: "🧺 Kir yuvish mashinasi", ru: "🧺 Стиральная машина" },
+      { id: 10, uz: "🧊 Muzlatkich ta’miri", ru: "🧊 Ремонт холодильников" },
+      { id: 11, uz: "📺 TV / Antena / Wi-Fi", ru: "📺 ТВ / Антенна / Wi-Fi" },
+      { id: 12, uz: "🪚 Duradgor", ru: "🪚 Столяр" },
+      { id: 13, uz: "🪟 Deraza / Rom / Parda", ru: "🪟 Окна / Рамы / Шторы" },
+      { id: 14, uz: "🏗️ Payvandchi (Svarka)", ru: "🏗️ Сварщик" },
+      { id: 15, uz: "🧹 Umumiy tozalash", ru: "🧹 Генеральная уборка" },
+      { id: 16, uz: "🌿 Bog‘ / Hovli ishlari", ru: "🌿 Сад / Двор" },
+      { id: 17, uz: "🚚 Yuk tashish / Usta", ru: "🚚 Грузчики / Мастер" },
+      { id: 18, uz: "📹 Kamera / Signalizatsiya", ru: "📹 Камеры / Охрана" },
+      { id: 19, uz: "🏠 Tom / Gipsokarton", ru: "🏠 Крыша / Гипсокартон" },
+      { id: 20, uz: "🔧 Boshqa xizmatlar", ru: "🔧 Другие услуги" }
+    ];
+
+    const i18n = {
+      uz: {
+        title: "Usta Mansur",
+        subtitle: "Uyga usta chaqirish xizmati — 20 ta kategoriya.",
+        safetyBtn: "🛡️ Xavfsizlik",
+        safetyTitle: "🛡️ Xavfsizlik va shikoyat",
+        safetyDesc: "Muammo yoki shikoyatni yozing — adminga yuboriladi.",
+        safetyPlaceholder: "Xabarni yozing...",
+        sendSafetyBtn: "Shikoyatni yuborish",
+        catsTitle: "20 ta kategoriya:",
+        searchPlaceholder: "Kategoriyani qidiring...",
+        noneSelected: "Tanlanmagan",
+        selectedPrefix: "Tanlandi: ",
+        namePlaceholder: "Ismingiz",
+        phonePlaceholder: "Telefon raqamingiz (+998...)",
+        addressPlaceholder: "Manzil (tuman, ko‘cha, uy)",
+        submitOrderBtn: "Buyurtma yuborish",
+        closeBtn: "Menyuni yopish",
+        alertCat: "Avval 20 ta kategoriyadan birini tanlang!",
+        alertFields: "Ism, telefon va manzilni to‘liq kiriting!",
+        alertSafety: "Xavfsizlik yoki shikoyat matnini kiriting!",
+        sentMsg: "Ma’lumot botga yuborildi!"
+      },
+      ru: {
+        title: "Уста Мансур",
+        subtitle: "Вызов мастера на дом — 20 категорий.",
+        safetyBtn: "🛡️ Безопасность",
+        safetyTitle: "🛡️ Безопасность и жалобы",
+        safetyDesc: "Опишите проблему или жалобу — сообщение уйдёт админу.",
+        safetyPlaceholder: "Введите сообщение...",
+        sendSafetyBtn: "Отправить жалобу",
+        catsTitle: "20 категорий:",
+        searchPlaceholder: "Поиск категории...",
+        noneSelected: "Не выбрано",
+        selectedPrefix: "Выбрано: ",
+        namePlaceholder: "Ваше имя",
+        phonePlaceholder: "Номер телефона (+998...)",
+        addressPlaceholder: "Адрес (район, улица, дом)",
+        submitOrderBtn: "Отправить заказ",
+        closeBtn: "Закрыть меню",
+        alertCat: "Сначала выберите одну из 20 категорий!",
+        alertFields: "Заполните имя, телефон и адрес!",
+        alertSafety: "Введите текст жалобы или безопасности!",
+        sentMsg: "Данные отправлены в бота!"
+      }
+    };
+
+    function setLang(newLang) {
+      lang = newLang;
+      document.getElementById("btnUz").classList.toggle("active", lang === "uz");
+      document.getElementById("btnRu").classList.toggle("active", lang === "ru");
+      const t = i18n[lang];
+      document.getElementById("title").textContent = t.title;
+      document.getElementById("subtitle").textContent = t.subtitle;
+      document.getElementById("safetyBtn").textContent = t.safetyBtn;
+      document.getElementById("safetyTitle").textContent = t.safetyTitle;
+      document.getElementById("safetyDesc").textContent = t.safetyDesc;
+      document.getElementById("safetyText").placeholder = t.safetyPlaceholder;
+      document.getElementById("sendSafetyBtn").textContent = t.sendSafetyBtn;
+      document.getElementById("catsTitle").textContent = t.catsTitle;
+      document.getElementById("searchInput").placeholder = t.searchPlaceholder;
+      document.getElementById("clientName").placeholder = t.namePlaceholder;
+      document.getElementById("clientPhone").placeholder = t.phonePlaceholder;
+      document.getElementById("clientAddress").placeholder = t.addressPlaceholder;
+      document.getElementById("submitOrderBtn").textContent = t.submitOrderBtn;
+      document.getElementById("closeBtn").textContent = t.closeBtn;
+      updateSelectedLabel();
+      renderCats();
     }
+
+    function renderCats() {
+      const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+      const box = document.getElementById("catsList");
+      box.innerHTML = "";
+      categories
+        .filter(c => c[lang].toLowerCase().includes(q))
+        .forEach(c => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "cat-btn" + (selectedCat && selectedCat.id === c.id ? " selected" : "");
+          btn.textContent = c[lang];
+          btn.onclick = () => {
+            selectedCat = c;
+            updateSelectedLabel();
+            renderCats();
+          };
+          box.appendChild(btn);
+        });
+    }
+
+    function updateSelectedLabel() {
+      const t = i18n[lang];
+      const el = document.getElementById("selectedLabel");
+      el.textContent = selectedCat ? (t.selectedPrefix + selectedCat[lang]) : t.noneSelected;
+    }
+
+    function toggleSafety() {
+      document.getElementById("safetyBox").classList.toggle("hidden");
+    }
+
+    function sendToBot(payload) {
+      if (tg && typeof tg.sendData === "function") {
+        tg.sendData(JSON.stringify(payload));
+      } else {
+        alert(i18n[lang].sentMsg + "\n" + JSON.stringify(payload));
+      }
+    }
+
+    function sendOrder() {
+      const t = i18n[lang];
+      const name = document.getElementById("clientName").value.trim();
+      const phone = document.getElementById("clientPhone").value.trim();
+      const address = document.getElementById("clientAddress").value.trim();
+
+      if (!selectedCat) return alert(t.alertCat);
+      if (!name || !phone || !address) return alert(t.alertFields);
+
+      sendToBot({
+        type: "order",
+        lang: lang,
+        category_id: selectedCat.id,
+        category: selectedCat[lang],
+        name: name,
+        phone: phone,
+        address: address
+      });
+    }
+
+    function sendSafety() {
+      const t = i18n[lang];
+      const text = document.getElementById("safetyText").value.trim();
+      if (!text) return alert(t.alertSafety);
+
+      sendToBot({
+        type: "safety",
+        lang: lang,
+        message: text
+      });
+      document.getElementById("safetyText").value = "";
+    }
+
+    function closeApp() {
+      if (tg && typeof tg.close === "function") {
+        tg.close();
+      }
+    }
+
+    setLang("uz");
   </script>
 </body>
 </html>
