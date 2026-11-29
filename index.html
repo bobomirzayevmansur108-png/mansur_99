@@ -7,6 +7,7 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       font-family: Arial, sans-serif;
       margin: 0;
@@ -57,8 +58,19 @@
       margin-bottom: 12px;
       box-shadow: 0 2px 8px rgba(0,0,0,0.05);
     }
-    h1 { margin: 0 0 6px; font-size: 19px; }
+    h1 { margin: 0 0 6px; font-size: 20px; }
     p { margin: 0; font-size: 13px; color: #4b5563; line-height: 1.45; }
+    .trust-note {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
     input, textarea {
       width: 100%;
       padding: 10px;
@@ -66,6 +78,8 @@
       border: 1px solid #d1d5db;
       border-radius: 8px;
       font-size: 14px;
+      background: #fff;
+      color: #111827;
     }
     .cats {
       display: grid;
@@ -83,44 +97,60 @@
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
+      transition: all 0.15s ease;
     }
     .cat-btn.selected {
       background: #eff6ff;
       border-color: #2563eb;
       color: #1d4ed8;
+      box-shadow: 0 0 0 1px #2563eb;
     }
     .master-box {
-      border: 1px solid #bfdbfe;
+      border: 1px solid #93c5fd;
       background: #f0f7ff;
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 14px;
-      margin-top: 12px;
+      margin-top: 14px;
+    }
+    .master-cat-title {
+      font-weight: 700;
+      font-size: 16px;
+      color: #0f172a;
     }
     .master-row {
       margin-top: 8px;
       font-size: 14px;
       font-weight: 600;
+      color: #1f2937;
     }
     .master-phone-big {
-      margin-top: 10px;
+      margin-top: 8px;
       font-size: 22px;
       font-weight: 800;
       color: #16a34a;
       letter-spacing: 0.4px;
     }
-    .action-link {
+    .action-btn, .action-link {
       display: block;
+      width: 100%;
       text-align: center;
       text-decoration: none;
       padding: 11px;
       border-radius: 10px;
       font-size: 14px;
       font-weight: 700;
-      margin-top: 10px;
+      margin-top: 9px;
+      border: none;
+      cursor: pointer;
     }
     .call-link {
       background: #16a34a;
       color: #fff;
+    }
+    .copy-btn {
+      background: #eef2ff;
+      color: #1e40af;
+      border: 1px solid #bfdbfe;
     }
     .tg-link {
       background: #0284c7;
@@ -165,6 +195,9 @@
   <div class="card">
     <h1 id="title">Usta Mansur</h1>
     <p id="subtitle">Kategoriyani tanlang va usta bilan to‘g‘ridan-to‘g‘ri bog‘laning.</p>
+    <div id="trustNote" class="trust-note">
+      ✅ Karta yoki shaxsiy ma’lumot kiritish shart emas. Kategoriyani tanlang va to‘g‘ridan-to‘g‘ri bog‘laning.
+    </div>
   </div>
 
   <div id="safetyBox" class="card hidden">
@@ -180,16 +213,17 @@
     <div id="catsList" class="cats"></div>
 
     <div id="masterCard" class="master-box hidden">
-      <div id="masterCatTitle" style="font-weight:700; font-size:15px;"></div>
+      <div id="masterCatTitle" class="master-cat-title"></div>
       <div id="masterPhoneLabel" class="master-row"></div>
       <div id="masterPhoneBig" class="master-phone-big"></div>
       <div id="masterTgText" class="master-row"></div>
       <a id="callBtn" class="action-link call-link" href="#">📞 Qo‘ng‘iroq qilish</a>
+      <button id="copyBtn" type="button" class="action-btn copy-btn" onclick="copyPhone()">📋 Raqamni nusxalash</button>
       <a id="tgBtn" class="action-link tg-link" href="#" target="_blank">✈️ Telegram’da yozish</a>
     </div>
   </div>
 
-  <button id="closeBtn" class="close-btn" onclick="closeApp()">Menyuni yopish</button>
+  <button id="closeBtn" type="button" class="close-btn" onclick="closeApp()">Menyuni yopish</button>
 
   <script>
     const tg = window.Telegram && window.Telegram.WebApp;
@@ -202,7 +236,7 @@
     let selectedCat = null;
 
     const MASTER_PHONE = "+998939703088";
-    const MASTER_TG_USER = "usta_mansur_uz"; // Kerak bo'lsa o'z Telegram username'ingizga o'zgartiring
+    const MASTER_TG_USER = "usta_mansur_uz"; // O'zingizning Telegram username'ingizni (@ belgisisiz) yozing
 
     const categories = [
       { id: 1,  uz: "⚡ Elektrik", ru: "⚡ Электрик" },
@@ -231,6 +265,7 @@
       uz: {
         title: "Usta Mansur",
         subtitle: "Kategoriyani tanlang va usta bilan to‘g‘ridan-to‘g‘ri bog‘laning.",
+        trustNote: "✅ Karta yoki shaxsiy ma’lumot kiritish shart emas. Kategoriyani tanlang va to‘g‘ridan-to‘g‘ri bog‘laning.",
         safetyBtn: "🛡️ Xavfsizlik",
         safetyTitle: "🛡️ Xavfsizlik va shikoyat",
         safetyDesc: "Muammo yoki shikoyat bo‘lsa yozing — adminga yuboriladi.",
@@ -241,7 +276,10 @@
         phoneLabel: "📞 Usta raqami:",
         tgLabel: "✈️ Telegram: @",
         callBtn: "📞 Qo‘ng‘iroq qilish",
+        copyBtn: "📋 Raqamni nusxalash",
+        copiedMsg: "✅ Raqam nusxalandi!",
         tgBtn: "✈️ Telegram’da yozish",
+        tgMessagePrefix: "Assalomu alaykum! Menga quyidagi xizmat bo‘yicha usta kerak: ",
         closeBtn: "Menyuni yopish",
         alertSafety: "Shikoyat yoki xavfsizlik matnini kiriting!",
         sentMsg: "Xabar botga yuborildi!"
@@ -249,6 +287,7 @@
       ru: {
         title: "Уста Мансур",
         subtitle: "Выберите категорию и свяжитесь с мастером напрямую.",
+        trustNote: "✅ Вводить карту или личные данные не нужно. Выберите категорию и свяжитесь напрямую.",
         safetyBtn: "🛡️ Безопасность",
         safetyTitle: "🛡️ Безопасность и жалобы",
         safetyDesc: "Опишите проблему или жалобу — сообщение уйдёт админу.",
@@ -259,7 +298,10 @@
         phoneLabel: "📞 Номер мастера:",
         tgLabel: "✈️ Telegram: @",
         callBtn: "📞 Позвонить",
+        copyBtn: "📋 Скопировать номер",
+        copiedMsg: "✅ Номер скопирован!",
         tgBtn: "✈️ Написать в Telegram",
+        tgMessagePrefix: "Здравствуйте! Мне нужен мастер по категории: ",
         closeBtn: "Закрыть меню",
         alertSafety: "Введите текст жалобы или безопасности!",
         sentMsg: "Сообщение отправлено боту!"
@@ -273,6 +315,7 @@
       const t = i18n[lang];
       document.getElementById("title").textContent = t.title;
       document.getElementById("subtitle").textContent = t.subtitle;
+      document.getElementById("trustNote").textContent = t.trustNote;
       document.getElementById("safetyBtn").textContent = t.safetyBtn;
       document.getElementById("safetyTitle").textContent = t.safetyTitle;
       document.getElementById("safetyDesc").textContent = t.safetyDesc;
@@ -282,7 +325,7 @@
       document.getElementById("searchInput").placeholder = t.searchPlaceholder;
       document.getElementById("closeBtn").textContent = t.closeBtn;
       renderCats();
-      renderMaster();
+      renderMaster(false);
     }
 
     function renderCats() {
@@ -299,28 +342,61 @@
           btn.onclick = () => {
             selectedCat = c;
             renderCats();
-            renderMaster();
+            renderMaster(true);
           };
           box.appendChild(btn);
         });
     }
 
-    function renderMaster() {
+    function renderMaster(shouldScroll) {
       const box = document.getElementById("masterCard");
       if (!selectedCat) {
         box.classList.add("hidden");
         return;
       }
       const t = i18n[lang];
+      const catName = selectedCat[lang];
+      const tgText = encodeURIComponent(t.tgMessagePrefix + catName);
+
       box.classList.remove("hidden");
-      document.getElementById("masterCatTitle").textContent = selectedCat[lang];
+      document.getElementById("masterCatTitle").textContent = catName;
       document.getElementById("masterPhoneLabel").textContent = t.phoneLabel;
       document.getElementById("masterPhoneBig").textContent = MASTER_PHONE;
       document.getElementById("masterTgText").textContent = t.tgLabel + MASTER_TG_USER;
       document.getElementById("callBtn").textContent = t.callBtn;
       document.getElementById("callBtn").href = "tel:" + MASTER_PHONE;
+      document.getElementById("copyBtn").textContent = t.copyBtn;
       document.getElementById("tgBtn").textContent = t.tgBtn;
-      document.getElementById("tgBtn").href = "https://t.me/" + MASTER_TG_USER;
+      document.getElementById("tgBtn").href = `https://t.me/${MASTER_TG_USER}?text=${tgText}`;
+
+      if (shouldScroll) {
+        setTimeout(() => {
+          box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }, 60);
+      }
+    }
+
+    function copyPhone() {
+      const t = i18n[lang];
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(MASTER_PHONE).then(() => {
+          alert(t.copiedMsg + "\n" + MASTER_PHONE);
+        }).catch(() => {
+          fallbackCopy(MASTER_PHONE, t.copiedMsg);
+        });
+      } else {
+        fallbackCopy(MASTER_PHONE, t.copiedMsg);
+      }
+    }
+
+    function fallbackCopy(text, msg) {
+      const temp = document.createElement("textarea");
+      temp.value = text;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand("copy");
+      document.body.removeChild(temp);
+      alert(msg + "\n" + text);
     }
 
     function toggleSafety() {
