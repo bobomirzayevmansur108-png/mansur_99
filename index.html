@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Usta Mansur</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    body { background: #f6f7f9; color: #1a1a1a; padding-bottom: 90px; }
+    .header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #fff; position: sticky; top: 0; z-index: 10; }
+    .addr-pill { background: #f1f2f4; padding: 8px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; }
+    .top-actions { display: flex; gap: 8px; }
+    .circle-btn { background: #f1f2f4; border: none; padding: 8px 12px; border-radius: 20px; font-weight: 600; font-size: 13px; position: relative; }
+    .badge { position: absolute; top: -4px; right: -4px; background: #ff3b30; color: #fff; font-size: 10px; width: 16px; height: 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+    .search-box { padding: 8px 16px; background: #fff; }
+    .search-input-wrap { display: flex; align-items: center; background: #f1f2f4; border-radius: 14px; padding: 6px 12px; }
+    .search-input-wrap input { border: none; background: transparent; flex: 1; padding: 6px; font-size: 14px; outline: none; }
+    .search-go { background: #1a1a1a; color: #fff; border: none; width: 30px; height: 30px; border-radius: 50%; font-weight: bold; }
+    .banner { margin: 14px 16px; background: linear-gradient(135deg, #ffd426 0%, #ffb800 100%); border-radius: 18px; padding: 18px; }
+    .banner h2 { font-size: 26px; font-weight: 800; }
+    .banner p { font-size: 13px; margin: 4px 0 10px; font-weight: 500; }
+    .promo { display: inline-block; background: #1a1a1a; color: #ffd426; padding: 4px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; }
+    .section-title { display: flex; justify-content: space-between; align-items: center; padding: 8px 16px; }
+    .section-title h3 { font-size: 19px; font-weight: 700; }
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 8px 16px; }
+    .card { background: #fff; border-radius: 16px; padding: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; }
+    .card-icon { font-size: 34px; margin-bottom: 10px; }
+    .card-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+    .card-price { font-size: 12px; color: #666; }
+    .diag-card { margin: 14px 16px; background: #ffe047; border-radius: 18px; padding: 16px; display: flex; justify-content: space-between; align-items: center; }
+    .diag-tag { font-size: 10px; font-weight: 700; color: #5c4b00; }
+    .diag-title { font-size: 18px; font-weight: 800; margin: 4px 0 10px; }
+    .price-pill { background: #fff; border: none; padding: 8px 14px; border-radius: 20px; font-weight: 700; font-size: 13px; }
+    .bottom-nav { position: fixed; bottom: 12px; left: 16px; right: 16px; background: #1c1c1e; border-radius: 30px; display: flex; justify-content: space-around; padding: 8px; z-index: 20; }
+    .nav-item { color: #9a9a9e; text-align: center; font-size: 11px; flex: 1; padding: 6px; border-radius: 22px; cursor: pointer; }
+    .nav-item.active { background: #ffd426; color: #1a1a1a; font-weight: 700; }
+    .nav-icon { font-size: 18px; display: block; margin-bottom: 2px; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 30; align-items: flex-end; }
+    .modal.open { display: flex; }
+    .modal-body { background: #fff; width: 100%; border-radius: 24px 24px 0 0; padding: 20px; }
+    .input-field { width: 100%; padding: 12px; border: 1px solid #ddd; border-radius: 12px; margin: 8px 0 14px; font-size: 14px; }
+    .submit-btn { width: 100%; background: #ffd426; color: #1a1a1a; border: none; padding: 14px; border-radius: 14px; font-size: 16px; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="addr-pill" onclick="openOrderModal('Tezkor chaqiruv')">📍 <span id="userAddr">Manzilni kiriting</span> ▾</div>
+    <div class="top-actions">
+      <button class="circle-btn">UZ</button>
+      <button class="circle-btn" onclick="openOrderModal('Tanlangan xizmat')">🛒 <span class="badge" id="cartCount">0</span></button>
+    </div>
+  </div>
+
+  <div class="search-box">
+    <div class="search-input-wrap">
+      <span>🔍</span>
+      <input type="text" id="searchInput" placeholder="Rozetka, kran, kafel, eshik..." onkeyup="filterServices()" />
+      <button class="search-go" onclick="filterServices()">→</button>
+    </div>
+  </div>
+
+  <div id="tab-asosiy">
+    <div class="banner">
+      <h2>50 000 so‘m</h2>
+      <p>Birinchi chaqiruv uchun chegirma</p>
+      <span class="promo">Promokod: MANSUR50</span>
+    </div>
+
+    <div class="section-title">
+      <h3>Kategoriyalar</h3>
+      <span style="font-size:13px;color:#666;">Usta Mansur</span>
+    </div>
+
+    <div class="grid" id="serviceGrid">
+      <div class="card" data-name="elektromontaj rozetka qandil avtomat" onclick="selectService('⚡ Elektromontaj', '50 000 so‘mdan')">
+        <div class="card-icon">⚡</div>
+        <div><div class="card-title">Elektromontaj</div><div class="card-price">50 000 so‘mdan</div></div>
+      </div>
+      <div class="card" data-name="santexnika kran truba rakovina" onclick="selectService('🚰 Santexnika', '60 000 so‘mdan')">
+        <div class="card-icon">🚰</div>
+        <div><div class="card-title">Santexnika</div><div class="card-price">60 000 so‘mdan</div></div>
+      </div>
+      <div class="card" data-name="kafel va plitka hammom pol" onclick="selectService('🧱 Kafel va plitka', '100 000 so‘mdan')">
+        <div class="card-icon">🧱</div>
+        <div><div class="card-title">Kafel va plitka</div><div class="card-price">100 000 so‘mdan</div></div>
+      </div>
+      <div class="card" data-name="kraska va oboy devor bo‘yoq" onclick="selectService('🎨 Kraska va oboy', '80 000 so‘mdan')">
+        <div class="card-icon">🎨</div>
+        <div><div class="card-title">Kraska va oboy</div><div class="card-price">80 000 so‘mdan</div></div>
+      </div>
+      <div class="card" data-name="mebel va eshik qulf zamok" onclick="selectService('🪚 Mebel va eshik', '70 000 so‘mdan')">
+        <div class="card-icon">🪚</div>
+        <div><div class="card-title">Mebel va eshik</div><div class="card-price">70 000 so‘mdan</div></div>
+      </div>
+      <div class="card" data-name="boshqa remont ishlari mayda ta'mir" onclick="selectService('🛠️ Boshqa remont ishlari', 'Kelishilgan narxda')">
+        <div class="card-icon">🛠️</div>
+        <div><div class="card-title">Boshqa remont ishlari</div><div class="card-price">Kelishilgan narxda</div></div>
+      </div>
+    </div>
+
+    <div class="diag-card" onclick="selectService('🔎 Diagnostika va ko‘rik', '50 000 so‘m')">
+      <div>
+        <div class="diag-tag">NIMA BUZILGANINI BILMAYMAN</div>
+        <div class="diag-title">Diagnostika: Usta ko‘rigi</div>
+        <button class="price-pill">50 000 so‘m →</button>
+      </div>
+      <div style="font-size:48px;">👷‍♂️</div>
+    </div>
+  </div>
+
+  <div id="tab-takliflar" style="display:none; padding:20px 16px;">
+    <h3>Maxsus takliflar</h3>
+    <div class="banner" style="margin:14px 0;">
+      <h2>10% Chegirma</h2>
+      <p>To‘liq xonadon remonti uchun</p>
+      <span class="promo">Usta Mansur kafolati</span>
+    </div>
+  </div>
+
+  <div id="tab-profil" style="display:none; padding:20px 16px;">
+    <h3>Usta Mansur Xizmati</h3>
+    <p style="margin-top:10px; color:#555; line-height:1.5;">
+      Barcha turdagi uy ta'mirlash ishlari sifatli va kafolatli bajariladi.<br><br>
+      📞 Bog‘lanish: <b>+998 93 970 30 88</b>
+    </p>
+  </div>
+
+  <div class="modal" id="orderModal">
+    <div class="modal-body">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 id="modalTitle">Buyurtma berish</h3>
+        <button onclick="closeModal()" style="border:none; background:#eee; width:30px; height:30px; border-radius:50%; font-weight:bold;">✕</button>
+      </div>
+      <p id="modalPrice" style="color:#666; font-size:13px; margin-bottom:12px;"></p>
+      <label style="font-size:13px; font-weight:600;">Telefon raqamingiz:</label>
+      <input type="tel" id="phoneInput" class="input-field" placeholder="+998 90 123 45 67" />
+      <label style="font-size:13px; font-weight:600;">Manzil va muammo tavsifi:</label>
+      <input type="text" id="addressInput" class="input-field" placeholder="Masalan: Chilonzor 5-kvartal, kran almashtirish" />
+      <button class="submit-btn" onclick="sendOrder()">✅ Usta chaqirish</button>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="nav-item active" onclick="switchTab('asosiy', this)"><span class="nav-icon">🏠</span>Asosiy</div>
+    <div class="nav-item" onclick="switchTab('takliflar', this)"><span class="nav-icon">🏷️</span>Takliflar</div>
+    <div class="nav-item" onclick="openOrderModal('Yangi buyurtma')"><span class="nav-icon">📋</span>Buyurtma</div>
+    <div class="nav-item" onclick="switchTab('profil', this)"><span class="nav-icon">👤</span>Profil</div>
+  </div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.expand();
+    let selectedServiceName = "Umumiy xizmat";
+    function selectService(name, price) {
+      selectedServiceName = name;
+      document.getElementById('cartCount').innerText = "1";
+      document.getElementById('modalTitle').innerText = name;
+      document.getElementById('modalPrice').innerText = "Boshlang‘ich narx: " + price;
+      document.getElementById('orderModal').classList.add('open');
+    }
+    function openOrderModal(title) {
+      document.getElementById('modalTitle').innerText = title;
+      document.getElementById('orderModal').classList.add('open');
+    }
+    function closeModal() { document.getElementById('orderModal').classList.remove('open'); }
+    function filterServices() {
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      document.querySelectorAll('.card').forEach(card => {
+        card.style.display = card.getAttribute('data-name').includes(q) ? 'flex' : 'none';
+      });
+    }
+    function switchTab(tab, el) {
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById('tab-asosiy').style.display = tab === 'asosiy' ? 'block' : 'none';
+      document.getElementById('tab-takliflar').style.display = tab === 'takliflar' ? 'block' : 'none';
+      document.getElementById('tab-profil').style.display = tab === 'profil' ? 'block' : 'none';
+    }
+    function sendOrder() {
+      const phone = document.getElementById('phoneInput').value.trim();
+      const address = document.getElementById('addressInput').value.trim();
+      if (!phone || !address) { alert("Telefon va manzilni kiriting!"); return; }
+      tg.sendData(JSON.stringify({ service: selectedServiceName, phone: phone, address: address }));
+      tg.close();
+    }
+  </script>
+</body>
+  </html>
+
