@@ -3,501 +3,573 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Usta Mansur — Qoraqalpog‘iston</title>
+  <title>Usta Mansur — Qoraqalpog'iston</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      font-family: Arial, sans-serif;
-      margin: 0;
-      padding: 14px;
-      background: #e9eff8;
-      color: #0f172a;
-      font-size: 16px;
-      font-weight: 600;
+    :root {
+      --bg: #eef2f6;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #4b5563;
+      --border: #d1d5db;
+      --primary: #1d4ed8;
+      --green-bg: #dcfce7;
+      --green-border: #16a34a;
+      --green-btn: #15803d;
+      --yellow-bg: #fde047;
+      --yellow-btn: #facc15;
+      --blue-btn: #0284c7;
+      --red-btn: #dc2626;
+      --dark-btn: #1f2937;
     }
-    .topbar {
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 14px 12px 90px;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .top-bar {
       display: flex;
       flex-wrap: wrap;
-      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
       align-items: center;
-      gap: 8px;
-      margin-bottom: 14px;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+      text-decoration: none;
     }
-    .lang-box {
-      display: flex;
-      gap: 8px;
+
+    .btn:active {
+      transform: scale(0.98);
     }
-    .lang-btn {
-      border: 2px solid #2563eb;
-      background: #ffffff;
-      color: #1e3a8a;
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-size: 15px;
-      font-weight: 800;
-      cursor: pointer;
+
+    .lang-active {
+      background: var(--primary);
+      color: #fff;
+      border: 2px solid var(--primary);
     }
-    .lang-btn.active {
-      background: #1d4ed8;
-      color: #ffffff;
-      border-color: #1e3a8a;
+
+    .lang-inactive {
+      background: #fff;
+      color: var(--primary);
+      border: 2px solid var(--primary);
     }
+
     .safety-btn {
-      border: 2px solid #991b1b;
-      background: #dc2626;
-      color: #ffffff;
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-size: 15px;
-      font-weight: 800;
-      cursor: pointer;
+      background: var(--red-btn);
+      color: #fff;
     }
+
     .card {
-      background: #ffffff;
+      background: var(--card);
       border-radius: 16px;
       padding: 16px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
       margin-bottom: 14px;
-      border: 2px solid #cbd5e1;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+      border: 1px solid #e5e7eb;
     }
-    h1 {
-      margin: 0 0 8px;
-      font-size: 24px;
-      font-weight: 900;
-      color: #0f172a;
-      line-height: 1.25;
+
+    .master-name {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 8px;
     }
+
     .region-badge {
-      display: inline-block;
-      background: #fef08a;
-      color: #854d0e;
-      border: 2px solid #eab308;
-      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--yellow-bg);
+      color: #111827;
+      font-weight: 700;
+      font-size: 14px;
       padding: 6px 12px;
-      font-size: 17px;
-      font-weight: 900;
+      border-radius: 10px;
       margin-bottom: 10px;
     }
-    p {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 700;
-      color: #1e293b;
+
+    .subtitle {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.45;
+      margin-bottom: 12px;
+    }
+
+    .info-box {
+      background: var(--green-bg);
+      border: 2px solid var(--green-border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #14532d;
       line-height: 1.45;
     }
-    .trust-note {
-      margin-top: 12px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      background: #dcfce7;
-      border: 2px solid #16a34a;
-      color: #14532d;
-      font-size: 16px;
-      font-weight: 800;
-      line-height: 1.4;
-    }
+
     .section-title {
-      display: block;
-      font-size: 20px;
-      font-weight: 900;
-      color: #1e3a8a;
-      margin-bottom: 6px;
-    }
-    input, textarea {
-      width: 100%;
-      padding: 13px;
-      margin-top: 10px;
-      border: 2px solid #64748b;
-      border-radius: 12px;
-      font-size: 17px;
-      font-weight: 700;
-      background: #f8fafc;
-      color: #0f172a;
-    }
-    .cats {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-top: 12px;
-    }
-    .cat-btn {
-      text-align: left;
-      padding: 13px 12px;
-      border-radius: 12px;
-      border: 2px solid #94a3b8;
-      background: #f1f5f9;
-      color: #0f172a;
-      font-size: 15.5px;
+      font-size: 18px;
       font-weight: 800;
-      line-height: 1.3;
+      margin-bottom: 10px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1.5px solid #9ca3af;
+      font-size: 15px;
+      margin-bottom: 12px;
+      outline: none;
+      background: #fff;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .cat-btn {
+      background: #fff;
+      border-radius: 12px;
+      padding: 12px 10px;
+      font-size: 14px;
+      font-weight: 700;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      text-align: center;
+      min-height: 52px;
+      line-height: 1.25;
+      transition: all 0.15s ease;
     }
-    .cat-btn:nth-child(4n+1) {
-      background: #eff6ff;
-      border-color: #3b82f6;
-      color: #1e3a8a;
-    }
-    .cat-btn:nth-child(4n+2) {
-      background: #f0fdf4;
-      border-color: #22c55e;
-      color: #14532d;
-    }
-    .cat-btn:nth-child(4n+3) {
-      background: #fff7ed;
-      border-color: #f97316;
-      color: #7c2d12;
-    }
-    .cat-btn:nth-child(4n+4) {
-      background: #faf5ff;
-      border-color: #a855f7;
-      color: #581c87;
-    }
+
     .cat-btn.selected {
-      background: #1d4ed8;
-      border-color: #0f172a;
-      color: #ffffff;
-      box-shadow: 0 0 0 3px #93c5fd;
+      background: var(--primary);
+      color: #fff;
+      border: 2px solid var(--primary) !important;
+      box-shadow: 0 4px 10px rgba(29, 78, 216, 0.25);
     }
-    .master-box {
-      border: 2px solid #16a34a;
+
+    .master-detail-card {
       background: #f0fdf4;
+      border: 2px solid var(--green-border);
       border-radius: 16px;
       padding: 16px;
-      margin-top: 16px;
+      margin-top: 14px;
+      margin-bottom: 14px;
     }
-    .master-cat-title {
-      font-weight: 900;
+
+    .detail-cat-title {
       font-size: 20px;
-      color: #0f172a;
-      margin-bottom: 6px;
-    }
-    .master-row {
-      margin-top: 10px;
-      font-size: 17px;
       font-weight: 800;
-      color: #0f172a;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
-    .master-phone-big {
-      margin-top: 8px;
-      font-size: 26px;
-      font-weight: 900;
+
+    .phone-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .phone-box {
+      background: #fff;
+      border: 2px solid var(--green-border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      font-size: 21px;
+      font-weight: 800;
       color: #15803d;
-      background: #ffffff;
-      border: 2px solid #16a34a;
-      border-radius: 12px;
-      padding: 10px 12px;
+      margin-bottom: 12px;
+      letter-spacing: 0.4px;
+    }
+
+    .tg-line {
       text-align: center;
-      letter-spacing: 0.5px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #1f2937;
+      margin-bottom: 14px;
     }
-    .action-btn, .action-link {
-      display: block;
+
+    .action-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-call {
+      background: var(--green-btn);
+      color: #fff;
+      padding: 13px;
+      font-size: 15px;
+    }
+
+    .btn-copy {
+      background: var(--yellow-btn);
+      color: #111827;
+      padding: 13px;
+      font-size: 15px;
+    }
+
+    .btn-tg {
+      background: var(--blue-btn);
+      color: #fff;
+      padding: 13px;
+      font-size: 15px;
+    }
+
+    .close-wrap {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(238, 242, 246, 0.95);
+      padding: 10px 12px 14px;
+      border-top: 1px solid #d1d5db;
+    }
+
+    .close-inner {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .btn-close {
       width: 100%;
-      text-align: center;
-      text-decoration: none;
-      padding: 14px;
+      background: var(--dark-btn);
+      color: #fff;
+      padding: 13px;
+      font-size: 15px;
       border-radius: 12px;
-      font-size: 17px;
-      font-weight: 900;
-      margin-top: 11px;
-      border: 2px solid transparent;
-      cursor: pointer;
     }
-    .call-link {
-      background: #16a34a;
-      color: #ffffff;
-      border-color: #14532d;
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
     }
-    .copy-btn {
-      background: #fef08a;
-      color: #713f12;
-      border-color: #ca8a04;
+
+    .modal-backdrop.show {
+      display: flex;
     }
-    .tg-link {
-      background: #0284c7;
-      color: #ffffff;
-      border-color: #0c4a6e;
-    }
-    .send-btn {
+
+    .modal-box {
+      background: #fff;
+      border-radius: 16px;
+      padding: 18px;
+      max-width: 420px;
       width: 100%;
-      padding: 14px;
-      border: 2px solid #7f1d1d;
-      border-radius: 12px;
-      background: #dc2626;
-      color: #ffffff;
-      font-size: 17px;
-      font-weight: 900;
-      cursor: pointer;
-      margin-top: 12px;
     }
-    .close-btn {
-      width: 100%;
-      padding: 14px;
-      border: 2px solid #334155;
-      border-radius: 12px;
-      background: #1e293b;
-      color: #ffffff;
-      font-size: 17px;
+
+    .modal-title {
+      font-size: 18px;
       font-weight: 800;
-      cursor: pointer;
-      margin-top: 10px;
+      margin-bottom: 10px;
     }
-    .hidden { display: none; }
+
+    .modal-text {
+      font-size: 14px;
+      line-height: 1.5;
+      color: #374151;
+      margin-bottom: 14px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
   </style>
 </head>
 <body>
-  <div class="topbar">
-    <div class="lang-box">
-      <button id="btnUz" type="button" class="lang-btn active" onclick="setLang('uz')">🇺🇿 O‘zbekcha</button>
-      <button id="btnRu" type="button" class="lang-btn" onclick="setLang('ru')">🇷🇺 Русский</button>
-    </div>
-    <button id="safetyBtn" type="button" class="safety-btn" onclick="toggleSafety()">🛡️ Xavfsizlik</button>
+  <div class="toast" id="toast"></div>
+
+  <div class="top-bar">
+    <button class="btn lang-active" id="btnUz" onclick="setLang('uz')">🇺🇿 O'zbekcha</button>
+    <button class="btn lang-inactive" id="btnRu" onclick="setLang('ru')">🇷🇺 Русский</button>
+    <button class="btn safety-btn" id="btnSafety" onclick="openSafety()">🛡️ Xavfsizlik</button>
   </div>
 
   <div class="card">
-    <h1 id="title">Usta Mansur</h1>
-    <div id="regionBadge" class="region-badge">📍 Qoraqalpog‘iston</div>
-    <p id="subtitle">Kategoriyani tanlang va usta bilan to‘g‘ridan-to‘g‘ri bog‘laning.</p>
-    <div id="trustNote" class="trust-note">
-      ✅ Karta yoki shaxsiy ma’lumot kiritish shart emas. Kategoriyani tanlang va to‘g‘ridan-to‘g‘ri bog‘laning.
+    <div class="master-name" id="masterName">Usta Mansur</div>
+    <div class="region-badge" id="regionBadge">📍 Qoraqalpog'iston</div>
+    <div class="subtitle" id="subtitleText">
+      Kategoriyani tanlang va usta bilan to'g'ridan-to'g'ri bog'laning.
     </div>
-  </div>
-
-  <div id="safetyBox" class="card hidden">
-    <strong id="safetyTitle" class="section-title">🛡️ Xavfsizlik va shikoyat</strong>
-    <p id="safetyDesc">Muammo yoki shikoyat bo‘lsa yozing — adminga yuboriladi.</p>
-    <textarea id="safetyText" rows="3" placeholder="Xabarni yozing..."></textarea>
-    <button id="sendSafetyBtn" type="button" class="send-btn" onclick="sendSafety()">Shikoyatni yuborish</button>
+    <div class="info-box" id="infoBox">
+      ✅ Karta yoki shaxsiy ma'lumot kiritish shart emas. Kategoriyani tanlang va to'g'ridan-to'g'ri bog'laning.
+    </div>
   </div>
 
   <div class="card">
-    <strong id="catsTitle" class="section-title">20 ta kategoriya:</strong>
-    <input id="searchInput" type="text" placeholder="Kategoriyani qidiring..." oninput="renderCats()" />
-    <div id="catsList" class="cats"></div>
+    <div class="section-title" id="catTitle">20 ta kategoriya:</div>
+    <input
+      type="text"
+      class="search-input"
+      id="searchInput"
+      placeholder="Kategoriyani qidiring..."
+      oninput="renderCategories()"
+    />
+    <div class="grid" id="categoryGrid"></div>
+  </div>
 
-    <div id="masterCard" class="master-box hidden">
-      <div id="masterCatTitle" class="master-cat-title"></div>
-      <div id="masterPhoneLabel" class="master-row"></div>
-      <div id="masterPhoneBig" class="master-phone-big"></div>
-      <div id="masterTgText" class="master-row"></div>
-      <a id="callBtn" class="action-link call-link" href="#">📞 Qo‘ng‘iroq qilish</a>
-      <button id="copyBtn" type="button" class="action-btn copy-btn" onclick="copyPhone()">📋 Raqamni nusxalash</button>
-      <a id="tgBtn" class="action-link tg-link" href="#" target="_blank">✈️ Telegram’da yozish</a>
+  <div class="master-detail-card" id="detailCard">
+    <div class="detail-cat-title" id="detailCatTitle">🧱 Kafelchi</div>
+    <div class="phone-label" id="phoneLabel">📞 Usta raqami:</div>
+    <div class="phone-box" id="phoneDisplay">+998939703088</div>
+    <div class="tg-line" id="tgDisplay">✈️ Telegram: @mansur300888</div>
+
+    <div class="action-stack">
+      <a class="btn btn-call" href="tel:+998939703088" id="btnCall">📞 Qo'ng'iroq qilish</a>
+      <button class="btn btn-copy" onclick="copyPhone()" id="btnCopy">📋 Raqamni nusxalash</button>
+      <a class="btn btn-tg" href="https://t.me/mansur300888" target="_blank" id="btnTg">✈️ Telegram'da yozish</a>
     </div>
   </div>
 
-  <button id="closeBtn" type="button" class="close-btn" onclick="closeApp()">Menyuni yopish</button>
+  <div class="close-wrap">
+    <div class="close-inner">
+      <button class="btn btn-close" onclick="closeApp()" id="btnClose">Menyuni yopish</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="safetyModal" onclick="closeSafety(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-title" id="safetyTitle">🛡️ Xavfsizlik qoidalari</div>
+      <div class="modal-text" id="safetyBody">
+        • Hech qachon karta raqami, SMS-kod yoki shaxsiy ma'lumotlaringizni begonalarga yubormang.<br/>
+        • Ish hajmi va narxni usta bilan bog'lanishdan oldin aniq kelishib oling.<br/>
+        • Usta bilan bevosita telefon yoki Telegram orqali bog'lanishingiz mumkin.
+      </div>
+      <button class="btn lang-active" style="width:100%" onclick="closeSafety()">Tushunarli</button>
+    </div>
+  </div>
 
   <script>
-    const tg = window.Telegram && window.Telegram.WebApp;
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) {
       tg.ready();
       tg.expand();
     }
 
-    let lang = "uz";
-    let selectedCat = null;
-
-    const MASTER_PHONE = "+998939703088";
-    const MASTER_TG_USER = "mansur300888";
+    const PHONE = "+998939703088";
+    const TG_USER = "@mansur300888";
+    const TG_URL = "https://t.me/mansur300888";
 
     const categories = [
-      { id: 1,  uz: "⚡ Elektrik", ru: "⚡ Электрик" },
-      { id: 2,  uz: "🚰 Santexnik", ru: "🚰 Сантехник" },
-      { id: 3,  uz: "❄️ Konditsioner", ru: "❄️ Кондиционер" },
-      { id: 4,  uz: "🛠️ Mebel yig‘ish", ru: "🛠️ Сборка мебели" },
-      { id: 5,  uz: "🎨 Bo‘yoqchi", ru: "🎨 Маляр" },
-      { id: 6,  uz: "🧱 Kafelchi", ru: "🧱 Плиточник" },
-      { id: 7,  uz: "🔑 Qulf / Eshik", ru: "🔑 Замки / Двери" },
-      { id: 8,  uz: "🔥 Gaz / Kotyol", ru: "🔥 Газ / Котёл" },
-      { id: 9,  uz: "🧺 Kir yuvish mashinasi", ru: "🧺 Стиральная машина" },
-      { id: 10, uz: "🧊 Muzlatkich ta’miri", ru: "🧊 Ремонт холодильников" },
-      { id: 11, uz: "📺 TV / Antena / Wi-Fi", ru: "📺 ТВ / Антенна / Wi-Fi" },
-      { id: 12, uz: "🪚 Duradgor", ru: "🪚 Столяр" },
-      { id: 13, uz: "🪟 Deraza / Rom / Parda", ru: "🪟 Окна / Рамы / Шторы" },
-      { id: 14, uz: "🏗️ Payvandchi (Svarka)", ru: "🏗️ Сварщик" },
-      { id: 15, uz: "🧹 Umumiy tozalash", ru: "🧹 Генеральная уборка" },
-      { id: 16, uz: "🌿 Bog‘ / Hovli ishlari", ru: "🌿 Сад / Двор" },
-      { id: 17, uz: "🚚 Yuk tashish / Usta", ru: "🚚 Грузчики / Мастер" },
-      { id: 18, uz: "📹 Kamera / Signalizatsiya", ru: "📹 Камеры / Охрана" },
-      { id: 19, uz: "🏠 Tom / Gipsokarton", ru: "🏠 Крыша / Гипсокартон" },
-      { id: 20, uz: "🔧 Boshqa xizmatlar", ru: "🔧 Другие услуги" }
+      { id: "elektrik", icon: "⚡", color: "#2563eb", uz: "Elektrik", ru: "Электрик" },
+      { id: "santexnik", icon: "🚰", color: "#16a34a", uz: "Santexnik", ru: "Сантехник" },
+      { id: "konditsioner", icon: "❄️", color: "#ea580c", uz: "Konditsioner", ru: "Кондиционер" },
+      { id: "mebel", icon: "🛠️", color: "#9333ea", uz: "Mebel yig'ish", ru: "Сборка мебели" },
+      { id: "boyoqchi", icon: "🎨", color: "#2563eb", uz: "Bo'yoqchi", ru: "Маляр" },
+      { id: "kafelchi", icon: "🧱", color: "#1d4ed8", uz: "Kafelchi", ru: "Плиточник" },
+      { id: "qulf", icon: "🔑", color: "#ea580c", uz: "Qulf / Eshik", ru: "Замки / Двери" },
+      { id: "gaz", icon: "🔥", color: "#9333ea", uz: "Gaz / Kotyol", ru: "Газ / Котёл" },
+      { id: "tozalash", icon: "🧹", color: "#ea580c", uz: "Umumiy tozalash", ru: "Уборка" },
+      { id: "bog", icon: "🌿", color: "#16a34a", uz: "Bog' / Hovli ishlari", ru: "Сад / Двор" },
+      { id: "yuk", icon: "🚚", color: "#2563eb", uz: "Yuk tashish / Usta", ru: "Грузоперевозки" },
+      { id: "kamera", icon: "📹", color: "#16a34a", uz: "Kamera / Signalizatsiya", ru: "Камеры / Сигнал." },
+      { id: "tom", icon: "🏠", color: "#ea580c", uz: "Tom / Gipsokarton", ru: "Кровля / Гипсокартон" },
+      { id: "boshqa", icon: "🔧", color: "#9333ea", uz: "Boshqa xizmatlar", ru: "Другие услуги" },
+      { id: "svarka", icon: "🔥", color: "#dc2626", uz: "Svarka ishlari", ru: "Сварка" },
+      { id: "oyna", icon: "🪟", color: "#0284c7", uz: "Akfa / Rom / Oyna", ru: "Окна / Рамы" },
+      { id: "suv_nasos", icon: "💧", color: "#0d9488", uz: "Suv nasos / Quvur", ru: "Насосы / Трубы" },
+      { id: "maishiy", icon: "🔌", color: "#4f46e5", uz: "Maishiy texnika", ru: "Бытовая техника" },
+      { id: "suvash", icon: "🏗️", color: "#b45309", uz: "Suvoq / Shtukaturka", ru: "Штукатурка" },
+      { id: "pol", icon: "🪵", color: "#65a30d", uz: "Laminat / Pol", ru: "Ламинат / Пол" }
     ];
 
     const i18n = {
       uz: {
-        title: "Usta Mansur",
-        regionBadge: "📍 Qoraqalpog‘iston",
-        subtitle: "Kategoriyani tanlang va usta bilan to‘g‘ridan-to‘g‘ri bog‘laning.",
-        trustNote: "✅ Karta yoki shaxsiy ma’lumot kiritish shart emas. Kategoriyani tanlang va to‘g‘ridan-to‘g‘ri bog‘laning.",
         safetyBtn: "🛡️ Xavfsizlik",
-        safetyTitle: "🛡️ Xavfsizlik va shikoyat",
-        safetyDesc: "Muammo yoki shikoyat bo‘lsa yozing — adminga yuboriladi.",
-        safetyPlaceholder: "Xabarni yozing...",
-        sendSafetyBtn: "Shikoyatni yuborish",
-        catsTitle: "20 ta kategoriya:",
+        masterName: "Usta Mansur",
+        region: "📍 Qoraqalpog'iston",
+        subtitle: "Kategoriyani tanlang va usta bilan to'g'ridan-to'g'ri bog'laning.",
+        infoBox: "✅ Karta yoki shaxsiy ma'lumot kiritish shart emas. Kategoriyani tanlang va to'g'ridan-to'g'ri bog'laning.",
+        catTitle: "20 ta kategoriya:",
         searchPlaceholder: "Kategoriyani qidiring...",
         phoneLabel: "📞 Usta raqami:",
-        tgLabel: "✈️ Telegram: @",
-        callBtn: "📞 Qo‘ng‘iroq qilish",
+        tgPrefix: "✈️ Telegram:",
+        callBtn: "📞 Qo'ng'iroq qilish",
         copyBtn: "📋 Raqamni nusxalash",
-        copiedMsg: "✅ Raqam nusxalandi!",
-        tgBtn: "✈️ Telegram’da yozish",
-        tgMessagePrefix: "Assalomu alaykum! Qoraqalpog‘iston bo‘yicha quyidagi xizmatga usta kerak: ",
+        tgBtn: "✈️ Telegram'da yozish",
         closeBtn: "Menyuni yopish",
-        alertSafety: "Shikoyat yoki xavfsizlik matnini kiriting!",
-        sentMsg: "Xabar botga yuborildi!"
+        copied: "Raqam nusxalandi!",
+        safetyTitle: "🛡️ Xavfsizlik qoidalari",
+        safetyBody: "• Hech qachon karta raqami, SMS-kod yoki shaxsiy ma'lumotlaringizni begonalarga yubormang.<br/>• Ish hajmi va narxni usta bilan bog'lanishdan oldin aniq kelishib oling.<br/>• Usta bilan bevosita telefon yoki Telegram orqali bog'lanishingiz mumkin."
       },
       ru: {
-        title: "Уста Мансур",
-        regionBadge: "📍 Каракалпакстан",
-        subtitle: "Выберите категорию и свяжитесь с мастером напрямую.",
-        trustNote: "✅ Вводить карту или личные данные не нужно. Выберите категорию и свяжитесь напрямую.",
         safetyBtn: "🛡️ Безопасность",
-        safetyTitle: "🛡️ Безопасность и жалобы",
-        safetyDesc: "Опишите проблему или жалобу — сообщение уйдёт админу.",
-        safetyPlaceholder: "Введите сообщение...",
-        sendSafetyBtn: "Отправить жалобу",
-        catsTitle: "20 категорий:",
+        masterName: "Мастер Мансур",
+        region: "📍 Каракалпакстан",
+        subtitle: "Выберите категорию и свяжитесь с мастером напрямую.",
+        infoBox: "✅ Вводить карту или личные данные не нужно. Выберите категорию и свяжитесь напрямую.",
+        catTitle: "20 категорий:",
         searchPlaceholder: "Поиск категории...",
         phoneLabel: "📞 Номер мастера:",
-        tgLabel: "✈️ Telegram: @",
+        tgPrefix: "✈️ Telegram:",
         callBtn: "📞 Позвонить",
         copyBtn: "📋 Скопировать номер",
-        copiedMsg: "✅ Номер скопирован!",
         tgBtn: "✈️ Написать в Telegram",
-        tgMessagePrefix: "Здравствуйте! В Каракалпакстане нужен мастер по категории: ",
         closeBtn: "Закрыть меню",
-        alertSafety: "Введите текст жалобы или безопасности!",
-        sentMsg: "Сообщение отправлено боту!"
+        copied: "Номер скопирован!",
+        safetyTitle: "🛡️ Правила безопасности",
+        safetyBody: "• Никогда не передавайте номер карты, SMS-коды или личные данные посторонним.<br/>• Заранее уточняйте объём работ и стоимость.<br/>• Вы можете связаться с мастером напрямую по телефону или в Telegram."
       }
     };
 
-    function setLang(newLang) {
-      lang = newLang;
-      document.getElementById("btnUz").classList.toggle("active", lang === "uz");
-      document.getElementById("btnRu").classList.toggle("active", lang === "ru");
+    let currentLang = "uz";
+    let selectedId = "kafelchi";
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 1800);
+    }
+
+    function setLang(lang) {
+      currentLang = lang;
       const t = i18n[lang];
-      document.getElementById("title").textContent = t.title;
-      document.getElementById("regionBadge").textContent = t.regionBadge;
-      document.getElementById("subtitle").textContent = t.subtitle;
-      document.getElementById("trustNote").textContent = t.trustNote;
-      document.getElementById("safetyBtn").textContent = t.safetyBtn;
-      document.getElementById("safetyTitle").textContent = t.safetyTitle;
-      document.getElementById("safetyDesc").textContent = t.safetyDesc;
-      document.getElementById("safetyText").placeholder = t.safetyPlaceholder;
-      document.getElementById("sendSafetyBtn").textContent = t.sendSafetyBtn;
-      document.getElementById("catsTitle").textContent = t.catsTitle;
+
+      document.getElementById("btnUz").className = "btn " + (lang === "uz" ? "lang-active" : "lang-inactive");
+      document.getElementById("btnRu").className = "btn " + (lang === "ru" ? "lang-active" : "lang-inactive");
+
+      document.getElementById("btnSafety").textContent = t.safetyBtn;
+      document.getElementById("masterName").textContent = t.masterName;
+      document.getElementById("regionBadge").textContent = t.region;
+      document.getElementById("subtitleText").textContent = t.subtitle;
+      document.getElementById("infoBox").textContent = t.infoBox;
+      document.getElementById("catTitle").textContent = t.catTitle;
       document.getElementById("searchInput").placeholder = t.searchPlaceholder;
-      document.getElementById("closeBtn").textContent = t.closeBtn;
-      renderCats();
-      renderMaster(false);
+      document.getElementById("phoneLabel").textContent = t.phoneLabel;
+      document.getElementById("btnCall").textContent = t.callBtn;
+      document.getElementById("btnCopy").textContent = t.copyBtn;
+      document.getElementById("btnTg").textContent = t.tgBtn;
+      document.getElementById("btnClose").textContent = t.closeBtn;
+      document.getElementById("safetyTitle").textContent = t.safetyTitle;
+      document.getElementById("safetyBody").innerHTML = t.safetyBody;
+
+      renderCategories();
+      renderDetail();
     }
 
-    function renderCats() {
-      const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
-      const box = document.getElementById("catsList");
-      box.innerHTML = "";
-      categories
-        .filter(c => c[lang].toLowerCase().includes(q))
-        .forEach(c => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "cat-btn" + (selectedCat && selectedCat.id === c.id ? " selected" : "");
-          btn.textContent = c[lang];
-          btn.onclick = () => {
-            selectedCat = c;
-            renderCats();
-            renderMaster(true);
-          };
-          box.appendChild(btn);
-        });
+    function renderCategories() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const grid = document.getElementById("categoryGrid");
+      grid.innerHTML = "";
+
+      const filtered = categories.filter(c =>
+        c.uz.toLowerCase().includes(q) || c.ru.toLowerCase().includes(q)
+      );
+
+      filtered.forEach(cat => {
+        const btn = document.createElement("button");
+        const isSelected = cat.id === selectedId;
+        btn.className = "cat-btn" + (isSelected ? " selected" : "");
+        if (!isSelected) {
+          btn.style.border = `2px solid ${cat.color}`;
+          btn.style.color = cat.color;
+        }
+        btn.innerHTML = `<span>${cat.icon}</span><span>${cat[currentLang]}</span>`;
+        btn.onclick = () => {
+          selectedId = cat.id;
+          renderCategories();
+          renderDetail();
+          document.getElementById("detailCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
+        };
+        grid.appendChild(btn);
+      });
     }
 
-    function renderMaster(shouldScroll) {
-      const box = document.getElementById("masterCard");
-      if (!selectedCat) {
-        box.classList.add("hidden");
-        return;
-      }
-      const t = i18n[lang];
-      const catName = selectedCat[lang];
-      const tgText = encodeURIComponent(t.tgMessagePrefix + catName);
-
-      box.classList.remove("hidden");
-      document.getElementById("masterCatTitle").textContent = catName;
-      document.getElementById("masterPhoneLabel").textContent = t.phoneLabel;
-      document.getElementById("masterPhoneBig").textContent = MASTER_PHONE;
-      document.getElementById("masterTgText").textContent = t.tgLabel + MASTER_TG_USER;
-      document.getElementById("callBtn").textContent = t.callBtn;
-      document.getElementById("callBtn").href = "tel:" + MASTER_PHONE;
-      document.getElementById("copyBtn").textContent = t.copyBtn;
-      document.getElementById("tgBtn").textContent = t.tgBtn;
-      document.getElementById("tgBtn").href = `https://t.me/${MASTER_TG_USER}?text=${tgText}`;
-
-      if (shouldScroll) {
-        setTimeout(() => {
-          box.scrollIntoView({ behavior: "smooth", block: "nearest" });
-        }, 60);
-      }
+    function renderDetail() {
+      const cat = categories.find(c => c.id === selectedId) || categories[5];
+      const t = i18n[currentLang];
+      document.getElementById("detailCatTitle").textContent = `${cat.icon} ${cat[currentLang]}`;
+      document.getElementById("phoneDisplay").textContent = PHONE;
+      document.getElementById("tgDisplay").textContent = `${t.tgPrefix} ${TG_USER}`;
+      document.getElementById("btnCall").href = `tel:${PHONE}`;
+      document.getElementById("btnTg").href = TG_URL;
     }
 
     function copyPhone() {
-      const t = i18n[lang];
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(MASTER_PHONE).then(() => {
-          alert(t.copiedMsg + "\n" + MASTER_PHONE);
-        }).catch(() => {
-          fallbackCopy(MASTER_PHONE, t.copiedMsg);
-        });
-      } else {
-        fallbackCopy(MASTER_PHONE, t.copiedMsg);
+        navigator.clipboard.writeText(PHONE).catch(() => {});
       }
+      showToast(i18n[currentLang].copied);
     }
 
-    function fallbackCopy(text, msg) {
-      const temp = document.createElement("textarea");
-      temp.value = text;
-      document.body.appendChild(temp);
-      temp.select();
-      document.execCommand("copy");
-      document.body.removeChild(temp);
-      alert(msg + "\n" + text);
+    function openSafety() {
+      document.getElementById("safetyModal").classList.add("show");
     }
 
-    function toggleSafety() {
-      document.getElementById("safetyBox").classList.toggle("hidden");
-    }
-
-    function sendSafety() {
-      const t = i18n[lang];
-      const text = document.getElementById("safetyText").value.trim();
-      if (!text) return alert(t.alertSafety);
-
-      const payload = JSON.stringify({
-        type: "safety",
-        lang: lang,
-        region: "Qoraqalpog‘iston",
-        message: text
-      });
-
-      if (tg && typeof tg.sendData === "function") {
-        tg.sendData(payload);
-      } else {
-        alert(t.sentMsg);
+    function closeSafety(e) {
+      if (!e || e.target.id === "safetyModal") {
+        document.getElementById("safetyModal").classList.remove("show");
       }
-      document.getElementById("safetyText").value = "";
     }
 
     function closeApp() {
-      if (tg && typeof tg.close === "function") {
+      if (tg) {
         tg.close();
+      } else {
+        window.close();
       }
     }
 
     setLang("uz");
   </script>
 </body>
-      </html>
-      
+  </html>
+  
