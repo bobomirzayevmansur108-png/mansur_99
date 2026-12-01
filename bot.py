@@ -1,17 +1,26 @@
 import os
-from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup, WebAppInfo
-from telegram.ext import ApplicationBuilder, CommandHandler, ContextTypes
+import telebot
+from telebot import types
 
-BOT_TOKEN = "9162722553:AAHq-a0hbHHhxjsUp5YlDXYgOUS8Ctj13cQ"
+BOT_TOKEN = os.getenv("BOT_TOKEN", "9162722553:AAHq-a0hbHHhxjsUp5YlDXYgOUS8Ctj13cQ")
 WEB_APP_URL = os.getenv("WEB_APP_URL", "https://bobomirzayevmansur108-png.github.io/mansur_99/")
 
+bot = telebot.TeleBot(BOT_TOKEN)
 
-async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    keyboard = [
-        [InlineKeyboardButton("🛠 Xizmatlar va Ustalar (Menyu)", web_app=WebAppInfo(url=WEB_APP_URL))],
-        [InlineKeyboardButton("📞 Usta bilan bog'lanish (+998939703088)", url="https://t.me/usta_mansur_uz")],
-    ]
-    reply_markup = InlineKeyboardMarkup(keyboard)
+
+@bot.message_handler(commands=["start"])
+def start(message):
+    markup = types.InlineKeyboardMarkup()
+    web_app_btn = types.InlineKeyboardButton(
+        text="🛠 Xizmatlar va Ustalar (Menyu)",
+        web_app=types.WebAppInfo(url=WEB_APP_URL)
+    )
+    contact_btn = types.InlineKeyboardButton(
+        text="📞 Usta bilan bog'lanish (+998939703088)",
+        url="https://t.me/usta_mansur_uz"
+    )
+    markup.add(web_app_btn)
+    markup.add(contact_btn)
 
     text = (
         "🏠 <b>Usta Mansur — Qoraqalpog‘iston</b>\n"
@@ -22,16 +31,10 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         "✈️ Telegram: <b>@usta_mansur_uz</b>\n\n"
         "Quyidagi tugmani bosib xizmatlarni ko‘ring:"
     )
-    await update.message.reply_text(text, parse_mode="HTML", reply_markup=reply_markup)
-
-
-def main():
-    app = ApplicationBuilder().token(BOT_TOKEN).build()
-    app.add_handler(CommandHandler("start", start))
-    print("Bot ishga tushdi...")
-    app.run_polling()
+    bot.send_message(message.chat.id, text, parse_mode="HTML", reply_markup=markup)
 
 
 if __name__ == "__main__":
-    main()
+    print("Bot ishga tushdi...")
+    bot.infinity_polling(skip_pending=True)
     
