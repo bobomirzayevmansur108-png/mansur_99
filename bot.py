@@ -50,6 +50,14 @@ def send_welcome(message):
         types.KeyboardButton("🏠 Tom / Gipsokarton"),
         types.KeyboardButton("🪵 Pol / Eshik / Plotnik"),
     )
+    markup.add(
+        types.KeyboardButton("🏗️ Fundament"),
+        types.KeyboardButton("🔥 Svarchik"),
+    )
+    markup.add(
+        types.KeyboardButton("🚪 Eshik/oyna"),
+        types.KeyboardButton("🛠️ Barcha xizmatlar"),
+    )
     markup.add(types.KeyboardButton("📞 Bog'lanish"))
 
     text = (
