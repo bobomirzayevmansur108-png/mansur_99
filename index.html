@@ -1,574 +1,209 @@
-<!DOCTYPE html>
-<html lang="uz">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Usta Mansur — Qoraqalpog'iston</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <style>
-    :root {
-      --bg: #eef2f6;
-      --card: #ffffff;
-      --text: #111827;
-      --muted: #4b5563;
-      --border: #d1d5db;
-      --primary: #1d4ed8;
-      --green-bg: #dcfce7;
-      --green-border: #16a34a;
-      --green-btn: #15803d;
-      --yellow-bg: #fde047;
-      --yellow-btn: #facc15;
-      --blue-btn: #0284c7;
-      --red-btn: #dc2626;
-      --dark-btn: #1f2937;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-    }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      padding: 14px 12px 90px;
-      max-width: 520px;
-      margin: 0 auto;
-    }
-
-    .top-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .btn {
-      border: none;
-      border-radius: 10px;
-      padding: 9px 14px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: transform 0.1s ease, opacity 0.15s ease;
-      text-decoration: none;
-    }
-
-    .btn:active {
-      transform: scale(0.98);
-    }
-
-    .lang-active {
-      background: var(--primary);
-      color: #fff;
-      border: 2px solid var(--primary);
-    }
-
-    .lang-inactive {
-      background: #fff;
-      color: var(--primary);
-      border: 2px solid var(--primary);
-    }
-
-    .safety-btn {
-      background: var(--red-btn);
-      color: #fff;
-    }
-
-    .card {
-      background: var(--card);
-      border-radius: 16px;
-      padding: 16px;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
-      margin-bottom: 14px;
-      border: 1px solid #e5e7eb;
-    }
-
-    .master-name {
-      font-size: 22px;
-      font-weight: 800;
-      margin-bottom: 8px;
-    }
-
-    .region-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--yellow-bg);
-      color: #111827;
-      font-weight: 700;
-      font-size: 14px;
-      padding: 6px 12px;
-      border-radius: 10px;
-      margin-bottom: 10px;
-    }
-
-    .subtitle {
-      font-size: 14px;
-      color: var(--muted);
-      line-height: 1.45;
-      margin-bottom: 12px;
-    }
-
-    .info-box {
-      background: var(--green-bg);
-      border: 2px solid var(--green-border);
-      border-radius: 12px;
-      padding: 12px;
-      font-size: 14px;
-      font-weight: 600;
-      color: #14532d;
-      line-height: 1.45;
-    }
-
-    .section-title {
-      font-size: 18px;
-      font-weight: 800;
-      margin-bottom: 10px;
-    }
-
-    .search-input {
-      width: 100%;
-      padding: 11px 14px;
-      border-radius: 10px;
-      border: 1.5px solid #9ca3af;
-      font-size: 15px;
-      margin-bottom: 12px;
-      outline: none;
-      background: #fff;
-    }
-
-    .search-input:focus {
-      border-color: var(--primary);
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .cat-btn {
-      background: #fff;
-      border-radius: 12px;
-      padding: 12px 10px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      text-align: center;
-      min-height: 52px;
-      line-height: 1.25;
-      transition: all 0.15s ease;
-    }
-
-    .cat-btn.selected {
-      background: var(--primary);
-      color: #fff;
-      border: 2px solid var(--primary) !important;
-      box-shadow: 0 4px 10px rgba(29, 78, 216, 0.25);
-    }
-
-    .master-detail-card {
-      background: #f0fdf4;
-      border: 2px solid var(--green-border);
-      border-radius: 16px;
-      padding: 16px;
-      margin-top: 14px;
-      margin-bottom: 14px;
-    }
-
-    .detail-cat-title {
-      font-size: 20px;
-      font-weight: 800;
-      margin-bottom: 8px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .phone-label {
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 8px;
-    }
-
-    .phone-box {
-      background: #fff;
-      border: 2px solid var(--green-border);
-      border-radius: 12px;
-      padding: 12px;
-      text-align: center;
-      font-size: 21px;
-      font-weight: 800;
-      color: #15803d;
-      margin-bottom: 12px;
-      letter-spacing: 0.4px;
-    }
-
-    .tg-line {
-      text-align: center;
-      font-size: 15px;
-      font-weight: 700;
-      color: #1f2937;
-      margin-bottom: 14px;
-    }
-
-    .action-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .btn-call {
-      background: var(--green-btn);
-      color: #fff;
-      padding: 13px;
-      font-size: 15px;
-    }
-
-    .btn-copy {
-      background: var(--yellow-btn);
-      color: #111827;
-      padding: 13px;
-      font-size: 15px;
-    }
-
-    .btn-tg {
-      background: var(--blue-btn);
-      color: #fff;
-      padding: 13px;
-      font-size: 15px;
-    }
-
-    .close-wrap {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: rgba(238, 242, 246, 0.95);
-      padding: 10px 12px 14px;
-      border-top: 1px solid #d1d5db;
-    }
-
-    .close-inner {
-      max-width: 520px;
-      margin: 0 auto;
-    }
-
-    .btn-close {
-      width: 100%;
-      background: var(--dark-btn);
-      color: #fff;
-      padding: 13px;
-      font-size: 15px;
-      border-radius: 12px;
-    }
-
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.55);
-      z-index: 999;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .modal-backdrop.show {
-      display: flex;
-    }
-
-    .modal-box {
-      background: #fff;
-      border-radius: 16px;
-      padding: 18px;
-      max-width: 420px;
-      width: 100%;
-    }
-
-    .modal-title {
-      font-size: 18px;
-      font-weight: 800;
-      margin-bottom: 10px;
-    }
-
-    .modal-text {
-      font-size: 14px;
-      line-height: 1.5;
-      color: #374151;
-      margin-bottom: 14px;
-    }
-
-    .toast {
-      position: fixed;
-      top: 16px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #111827;
-      color: #fff;
-      padding: 10px 16px;
-      border-radius: 10px;
-      font-size: 14px;
-      font-weight: 600;
-      z-index: 1000;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease;
-    }
-
-    .toast.show {
-      opacity: 1;
-    }
-  </style>
-</head>
-<body>
-  <div class="toast" id="toast"></div>
-
-  <div class="top-bar">
-    <button class="btn lang-active" id="btnUz" onclick="setLang('uz')">🇺🇿 O'zbekcha</button>
-    <button class="btn lang-inactive" id="btnRu" onclick="setLang('ru')">🇷🇺 Русский</button>
-    <button class="btn safety-btn" id="btnSafety" onclick="openSafety()">🛡️ Xavfsizlik</button>
-  </div>
-
-  <div class="card">
-    <div class="master-name" id="masterName">Usta Mansur</div>
-    <div class="region-badge" id="regionBadge">📍 Qoraqalpog'iston</div>
-    <div class="subtitle" id="subtitleText">
-      Kategoriyani tanlang va usta bilan to'g'ridan-to'g'ri bog'laning.
-    </div>
-    <div class="info-box" id="infoBox">
-      ✅ Karta yoki shaxsiy ma'lumot kiritish shart emas. Kategoriyani tanlang va to'g'ridan-to'g'ri bog'laning.
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="section-title" id="catTitle">20 ta kategoriya:</div>
-    <input
-      type="text"
-      class="search-input"
-      id="searchInput"
-      placeholder="Kategoriyani qidiring..."
-      oninput="renderCategories()"
-    />
-    <div class="grid" id="categoryGrid"></div>
-  </div>
-
-  <div class="master-detail-card" id="detailCard">
-    <div class="detail-cat-title" id="detailCatTitle">🧱 Kafelchi</div>
-    <div class="phone-label" id="phoneLabel">📞 Usta raqami:</div>
-    <div class="phone-box" id="phoneDisplay">+998939703088</div>
-    <div class="tg-line" id="tgDisplay">✈️ Telegram: @mansur300888</div>
-
-    <div class="action-stack">
-      <a class="btn btn-call" href="tel:+998939703088" id="btnCall">📞 Qo'ng'iroq qilish</a>
-      <button class="btn btn-copy" onclick="copyPhone()" id="btnCopy">📋 Raqamni nusxalash</button>
-      <a class="btn btn-tg" href="https://t.me/mansur300888" target="_blank" id="btnTg">✈️ Telegram'da yozish</a>
-    </div>
-  </div>
-
-  <div class="close-wrap">
-    <div class="close-inner">
-      <button class="btn btn-close" onclick="closeApp()" id="btnClose">Menyuni yopish</button>
-    </div>
-  </div>
-
-  <div class="modal-backdrop" id="safetyModal" onclick="closeSafety(event)">
-    <div class="modal-box" onclick="event.stopPropagation()">
-      <div class="modal-title" id="safetyTitle">🛡️ Xavfsizlik qoidalari</div>
-      <div class="modal-text" id="safetyBody">
-        • Hech qachon karta raqami, SMS-kod yoki shaxsiy ma'lumotlaringizni begonalarga yubormang.<br/>
-        • Ish hajmi va narxni usta bilan bog'lanishdan oldin aniq kelishib oling.<br/>
-        • Usta bilan bevosita telefon yoki Telegram orqali bog'lanishingiz mumkin.
-      </div>
-      <button class="btn lang-active" style="width:100%" onclick="closeSafety()">Tushunarli</button>
-    </div>
-  </div>
-
-  <script>
-    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-    if (tg) {
-      tg.ready();
-      tg.expand();
-    }
-
-    const PHONE = "+998939703088";
-    const TG_USER = "@mansur300888";
-    const TG_URL = "https://t.me/mansur300888";
-
-    const categories = [
-      { id: "elektrik", icon: "⚡", color: "#2563eb", uz: "Elektrik", ru: "Электрик" },
-      { id: "santexnik", icon: "🚰", color: "#16a34a", uz: "Santexnik", ru: "Сантехник" },
-      { id: "konditsioner", icon: "❄️", color: "#ea580c", uz: "Konditsioner", ru: "Кондиционер" },
-      { id: "mebel", icon: "🛠️", color: "#9333ea", uz: "Mebel yig'ish", ru: "Сборка мебели" },
-      { id: "boyoqchi", icon: "🎨", color: "#2563eb", uz: "Bo'yoqchi", ru: "Маляр" },
-      { id: "kafelchi", icon: "🧱", color: "#1d4ed8", uz: "Kafelchi", ru: "Плиточник" },
-      { id: "qulf", icon: "🔑", color: "#ea580c", uz: "Qulf / Eshik", ru: "Замки / Двери" },
-      { id: "gaz", icon: "🔥", color: "#9333ea", uz: "Gaz / Kotyol", ru: "Газ / Котёл" },
-      { id: "tozalash", icon: "🧹", color: "#ea580c", uz: "Umumiy tozalash", ru: "Уборка" },
-      { id: "bog", icon: "🌿", color: "#16a34a", uz: "Bog' / Hovli ishlari", ru: "Сад / Двор" },
-      { id: "yuk", icon: "🚚", color: "#2563eb", uz: "Yuk tashish / Usta", ru: "Грузоперевозки" },
-      { id: "kamera", icon: "📹", color: "#16a34a", uz: "Kamera / Signalizatsiya", ru: "Камеры / Сигнал." },
-      { id: "tom", icon: "🏠", color: "#ea580c", uz: "Tom / Gipsokarton", ru: "Кровля / Гипсокартон" },
-      { id: "boshqa", icon: "🔧", color: "#9333ea", uz: "Boshqa xizmatlar", ru: "Другие услуги" },
-      { id: "svarka", icon: "🔥", color: "#dc2626", uz: "Svarka ishlari", ru: "Сварка" },
-      { id: "oyna", icon: "🪟", color: "#0284c7", uz: "Akfa / Rom / Oyna", ru: "Окна / Рамы" },
-      { id: "suv_nasos", icon: "💧", color: "#0d9488", uz: "Suv nasos / Quvur", ru: "Насосы / Трубы" },
-      { id: "maishiy", icon: "🔌", color: "#4f46e5", uz: "Maishiy texnika", ru: "Бытовая техника" },
-      { id: "suvash", icon: "🏗️", color: "#b45309", uz: "Suvoq / Shtukaturka", ru: "Штукатурка" },
-      { id: "pol", icon: "🪵", color: "#65a30d", uz: "Laminat / Pol", ru: "Ламинат / Пол" }
-    ];
-
-    const i18n = {
-      uz: {
-        safetyBtn: "🛡️ Xavfsizlik",
-        masterName: "Usta Mansur",
-        region: "📍 Qoraqalpog'iston",
-        subtitle: "Kategoriyani tanlang va usta bilan to'g'ridan-to'g'ri bog'laning.",
-        infoBox: "✅ Karta yoki shaxsiy ma'lumot kiritish shart emas. Kategoriyani tanlang va to'g'ridan-to'g'ri bog'laning.",
-        catTitle: "20 ta kategoriya:",
-        searchPlaceholder: "Kategoriyani qidiring...",
-        phoneLabel: "📞 Usta raqami:",
-        tgPrefix: "✈️ Telegram:",
-        callBtn: "📞 Qo'ng'iroq qilish",
-        copyBtn: "📋 Raqamni nusxalash",
-        tgBtn: "✈️ Telegram'da yozish",
-        closeBtn: "Menyuni yopish",
-        copied: "Raqam nusxalandi!",
-        safetyTitle: "🛡️ Xavfsizlik qoidalari",
-        safetyBody: "• Hech qachon karta raqami, SMS-kod yoki shaxsiy ma'lumotlaringizni begonalarga yubormang.<br/>• Ish hajmi va narxni usta bilan bog'lanishdan oldin aniq kelishib oling.<br/>• Usta bilan bevosita telefon yoki Telegram orqali bog'lanishingiz mumkin."
-      },
-      ru: {
-        safetyBtn: "🛡️ Безопасность",
-        masterName: "Мастер Мансур",
-        region: "📍 Каракалпакстан",
-        subtitle: "Выберите категорию и свяжитесь с мастером напрямую.",
-        infoBox: "✅ Вводить карту или личные данные не нужно. Выберите категорию и свяжитесь напрямую.",
-        catTitle: "20 категорий:",
-        searchPlaceholder: "Поиск категории...",
-        phoneLabel: "📞 Номер мастера:",
-        tgPrefix: "✈️ Telegram:",
-        callBtn: "📞 Позвонить",
-        copyBtn: "📋 Скопировать номер",
-        tgBtn: "✈️ Написать в Telegram",
-        closeBtn: "Закрыть меню",
-        copied: "Номер скопирован!",
-        safetyTitle: "🛡️ Правила безопасности",
-        safetyBody: "• Никогда не передавайте номер карты, SMS-коды или личные данные посторонним.<br/>• Заранее уточняйте объём работ и стоимость.<br/>• Вы можете связаться с мастером напрямую по телефону или в Telegram."
-      }
-    };
-
-    let currentLang = "uz";
-    let selectedId = "kafelchi";
-
-    function showToast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.classList.add("show");
-      setTimeout(() => el.classList.remove("show"), 1800);
-    }
-
-    function setLang(lang) {
-      currentLang = lang;
-      const t = i18n[lang];
-
-      document.getElementById("btnUz").className = "btn " + (lang === "uz" ? "lang-active" : "lang-inactive");
-      document.getElementById("btnRu").className = "btn " + (lang === "ru" ? "lang-active" : "lang-inactive");
-
-      document.getElementById("btnSafety").textContent = t.safetyBtn;
-      document.getElementById("masterName").textContent = t.masterName;
-      document.getElementById("regionBadge").textContent = t.region;
-      document.getElementById("subtitleText").textContent = t.subtitle;
-      document.getElementById("infoBox").textContent = t.infoBox;
-      document.getElementById("catTitle").textContent = t.catTitle;
-      document.getElementById("searchInput").placeholder = t.searchPlaceholder;
-      document.getElementById("phoneLabel").textContent = t.phoneLabel;
-      document.getElementById("btnCall").textContent = t.callBtn;
-      document.getElementById("btnCopy").textContent = t.copyBtn;
-      document.getElementById("btnTg").textContent = t.tgBtn;
-      document.getElementById("btnClose").textContent = t.closeBtn;
-      document.getElementById("safetyTitle").textContent = t.safetyTitle;
-      document.getElementById("safetyBody").innerHTML = t.safetyBody;
-
-      renderCategories();
-      renderDetail();
-    }
-
-    function renderCategories() {
-      const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      const grid = document.getElementById("categoryGrid");
-      grid.innerHTML = "";
-
-      const filtered = categories.filter(c =>
-        c.uz.toLowerCase().includes(q) || c.ru.toLowerCase().includes(q)
-      );
-
-      filtered.forEach(cat => {
-        const btn = document.createElement("button");
-        const isSelected = cat.id === selectedId;
-        btn.className = "cat-btn" + (isSelected ? " selected" : "");
-        if (!isSelected) {
-          btn.style.border = `2px solid ${cat.color}`;
-          btn.style.color = cat.color;
-        }
-        btn.innerHTML = `<span>${cat.icon}</span><span>${cat[currentLang]}</span>`;
-        btn.onclick = () => {
-          selectedId = cat.id;
-          renderCategories();
-          renderDetail();
-          document.getElementById("detailCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
-        };
-        grid.appendChild(btn);
-      });
-    }
-
-    function renderDetail() {
-      const cat = categories.find(c => c.id === selectedId) || categories[5];
-      const t = i18n[currentLang];
-      document.getElementById("detailCatTitle").textContent = `${cat.icon} ${cat[currentLang]}`;
-      document.getElementById("phoneDisplay").textContent = PHONE;
-      document.getElementById("tgDisplay").textContent = `${t.tgPrefix} ${TG_USER}`;
-      document.getElementById("btnCall").href = `tel:${PHONE}`;
-      document.getElementById("btnTg").href = TG_URL;
-    }
-
-    function copyPhone() {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(PHONE).catch(() => {});
-      }
-      showToast(i18n[currentLang].copied);
-    }
-
-    function openSafety() {
-      document.getElementById("safetyModal").classList.add("show");
-    }
-
-    function closeSafety(e) {
-      if (!e || e.target.id === "safetyModal") {
-        document.getElementById("safetyModal").classList.remove("show");
-      }
-    }
-
-    function closeApp() {
-      if (tg) {
-        tg.close();
-      } else {
-        window.close();
-      }
-    }
-
-    setLang("uz");
-  </script>
-</body>
-</html>
+import asyncio
+import json
+import re
+from aiogram import Bot, Dispatcher, F
+from aiogram.filters import CommandStart
+from aiogram.types import (
+    Message,
+    CallbackQuery,
+    ReplyKeyboardMarkup,
+    KeyboardButton,
+    WebAppInfo,
+    InlineKeyboardMarkup,
+    InlineKeyboardButton,
+)
+
+BOT_TOKEN = '9214259864:AAGZSI_VxFETupn_n2_NQVVV_5qlqlj7Nfg'
+MASTER_CHAT_ID = -1001234567890   # Ustalar guruhi yoki usta chat ID
+ADMIN_CHAT_ID = 123456789          # Shikoyat va xavfsizlik xabarlari uchun ID
+WEB_APP_URL = "https://your-domain.com/index.html"
+
+bot = Bot(token=BOT_TOKEN)
+dp = Dispatcher()
+
+
+def main_keyboard(lang: str = "uz") -> ReplyKeyboardMarkup:
+    if lang == "ru":
+        btn_app = "📱 Открыть сервис (20 категорий)"
+        btn_contact = "📞 Отправить номер телефона"
+        btn_uz = "🇺🇿 O‘zbekcha"
+        btn_ru = "🇷🇺 Русский"
+    else:
+        btn_app = "📱 Xizmatni ochish (20 ta kategoriya)"
+        btn_contact = "📞 Telefon raqamni yuborish"
+        btn_uz = "🇺🇿 O‘zbekcha"
+        btn_ru = "🇷🇺 Русский"
+
+    return ReplyKeyboardMarkup(
+        keyboard=[
+            [KeyboardButton(text=btn_app, web_app=WebAppInfo(url=WEB_APP_URL))],
+            [KeyboardButton(text=btn_contact, request_contact=True)],
+            [KeyboardButton(text=btn_uz), KeyboardButton(text=btn_ru)],
+        ],
+        resize_keyboard=True,
+    )
+
+
+def master_actions_kb(client_chat_id: int, phone: str) -> InlineKeyboardMarkup:
+    clean_phone = re.sub(r"[^\d+]", "", phone)
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [
+                InlineKeyboardButton(
+                    text="✅ Buyurtmani olish",
+                    callback_data=f"take:{client_chat_id}",
+                ),
+                InlineKeyboardButton(
+                    text="⚠️ Shikoyat / Shubha",
+                    callback_data=f"report:{client_chat_id}:{clean_phone}",
+                ),
+            ]
+        ]
+    )
+
+
+@dp.message(CommandStart())
+async def cmd_start(message: Message):
+    text = (
+        "Assalomu alaykum! <b>Ustalar 2026</b> botiga xush kelibsiz.\n"
+        "Mijoz va usta uchun qulay, xavfsiz xizmat (20 ta kategoriya).\n\n"
+        "Здравствуйте! Добро пожаловать в <b>Мастера 2026</b>.\n"
+        "Удобный и безопасный сервис для клиентов и мастеров (20 категорий)."
+    )
+    await message.answer(text, parse_mode="HTML", reply_markup=main_keyboard("uz"))
+
+
+@dp.message(F.text.in_(["🇺🇿 O‘zbekcha", "🇺🇿 Uzbek"]))
+async def switch_uz(message: Message):
+    await message.answer(
+        "Til o‘zgartirildi: <b>O‘zbekcha</b>. Pastdagi tugma orqali xizmatni oching.",
+        parse_mode="HTML",
+        reply_markup=main_keyboard("uz"),
+    )
+
+
+@dp.message(F.text.in_(["🇷🇺 Русский", "🇷🇺 Ruscha"]))
+async def switch_ru(message: Message):
+    await message.answer(
+        "Язык изменён: <b>Русский</b>. Откройте сервис кнопкой ниже.",
+        parse_mode="HTML",
+        reply_markup=main_keyboard("ru"),
+    )
+
+
+@dp.message(F.contact)
+async def handle_contact(message: Message):
+    phone = message.contact.phone_number
+    if not phone.startswith("+"):
+        phone = "+" + phone
+    await message.answer(
+        f"✅ Raqamingiz tasdiqlandi: <b>{phone}</b>\n"
+        f"✅ Номер подтверждён: <b>{phone}</b>",
+        parse_mode="HTML",
+    )
+
+
+@dp.message(F.web_app_data)
+async def handle_webapp_data(message: Message):
+    raw_data = message.web_app_data.data
+    try:
+        data = json.loads(raw_data)
+    except json.JSONDecodeError:
+        await message.answer("❌ Buyurtma ma’lumotlarini o‘qishda xatolik yuz berdi.")
+        return
+
+    lang = data.get("lang", "uz")
+    cat_name = data.get("category_uz") if lang == "uz" else data.get("category_ru")
+    phone = (data.get("phone") or "").strip()
+    address = (data.get("address") or "").strip()
+    description = (data.get("description") or "").strip()
+
+# Xavfsizlik tekshiruvi: telefon raqam majburiy
+    if len(re.sub(r"\D", "", phone)) < 9:
+        err_msg = (
+            "⚠️ Telefon raqam noto‘g‘ri kiritildi! Iltimos, haqiqiy raqam yozing."
+            if lang == "uz"
+            else "⚠️ Неверный номер телефона! Укажите корректный номер."
+        )
+        await message.answer(err_msg)
+        return
+
+    username = f"@{message.from_user.username}" if message.from_user.username else "Username yo‘q"
+    full_name = message.from_user.full_name or "Mijoz"
+    client_id = message.from_user.id
+
+    master_text = (
+        f"🆕 <b>YANGI BUYURTMA (Ustalar 2026)</b>\n"
+        f"🛠 <b>Kategoriya:</b> {cat_name}\n"
+        f"📞 <b>Telefon raqam:</b> <code>{phone}</code>\n"
+        f"👤 <b>Mijoz:</b> {full_name} ({username})\n"
+        f"📍 <b>Manzil:</b> {address}\n"
+        f"📝 <b>Izoh / Vaqt:</b> {description}\n"
+        f"🛡 <b>Xavfsizlik:</b> Mijoz ID <code>{client_id}</code>"
+    )
+
+    await bot.send_message(
+        chat_id=MASTER_CHAT_ID,
+        text=master_text,
+        parse_mode="HTML",
+        reply_markup=master_actions_kb(client_id, phone),
+    )
+
+    client_confirm = (
+        f"✅ <b>Buyurtmangiz yuborildi!</b>\n"
+        f"🛠 Xizmat: <b>{cat_name}</b>\n"
+        f"📞 Raqamingiz: <b>{phone}</b>\n"
+        f"Ustalar tez orada siz bilan bog‘lanadi."
+        if lang == "uz"
+        else f"✅ <b>Ваша заявка отправлена!</b>\n"
+        f"🛠 Услуга: <b>{cat_name}</b>\n"
+        f"📞 Ваш телефон: <b>{phone}</b>\n"
+        f"Мастера скоро свяжутся с вами."
+    )
+    await message.answer(client_confirm, parse_mode="HTML")
+
+
+@dp.callback_query(F.data.startswith("take:"))
+async def cb_take_order(callback: CallbackQuery):
+    client_id = int(callback.data.split(":")[1])
+    master_name = callback.from_user.full_name
+    master_user = f"@{callback.from_user.username}" if callback.from_user.username else ""
+
+    await callback.message.edit_text(
+        callback.message.text + f"\n\n✅ <b>Olindi:</b> {master_name} {master_user}",
+        parse_mode="HTML",
+    )
+    try:
+        await bot.send_message(
+            chat_id=client_id,
+            text=f"🛡 <b>Xavfsizlik xabari:</b> Buyurtmangizni usta <b>{master_name}</b> {master_user} qabul qildi.",
+            parse_mode="HTML",
+        )
+    except Exception:
+        pass
+    await callback.answer("Buyurtma sizga biriktirildi!")
+
+
+@dp.callback_query(F.data.startswith("report:"))
+async def cb_report_order(callback: CallbackQuery):
+    _, client_id, phone = callback.data.split(":", 2)
+    reporter = callback.from_user.full_name
+    await bot.send_message(
+        chat_id=ADMIN_CHAT_ID,
+        text=(
+            f"🚨 <b>XAVFSIZLIK / SHIKOYAT SIGNALI</b>\n"
+            f"Usta: {reporter} (ID: <code>{callback.from_user.id}</code>)\n"
+            f"Mijoz ID: <code>{client_id}</code>\n"
+            f"Telefon: <code>{phone}</code>"
+        ),
+        parse_mode="HTML",
+    )
+    await callback.answer("Shikoyat / signal yuborildi.", show_alert=True)
+
+
+async def main():
+    await dp.start_polling(bot)
+
+
+if name == "main":
+    asyncio.run(main())
