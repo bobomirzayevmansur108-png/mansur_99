@@ -1,4 +1,5 @@
 import os
+import time
 import threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import telebot
@@ -75,7 +76,24 @@ def handle_text(message):
     bot.send_message(message.chat.id, info, parse_mode="HTML", reply_markup=inline)
 
 
+def start_polling_loop():
+    while True:
+        try:
+            bot.infinity_polling(
+                skip_pending=True,
+                interval=1,
+                timeout=20,
+                long_polling_timeout=20,
+            )
+        except Exception as e:
+            err_str = str(e)
+            if "409" in err_str:
+                time.sleep(5)
+            else:
+                time.sleep(3)
+
+
 if __name__ == "__main__":
     threading.Thread(target=run_web_server, daemon=True).start()
-    bot.infinity_polling(skip_pending=True)
+    start_polling_loop()
     
