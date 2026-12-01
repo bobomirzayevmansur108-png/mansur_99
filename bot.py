@@ -4,7 +4,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 import telebot
 from telebot import types
 
-BOT_TOKEN = os.environ.get("BOT_TOKEN", '9214259864:AAGZSI_VxFETupn-n2_NQVVV_5qlqlj7Nfg'
+BOT_TOKEN = os.environ.get("BOT_TOKEN", "9214259864:AAGZSI_VxFETupn-n2_NQVVV_5qlqlj7Nfg")
 WEB_APP_URL = "https://bobomirzayevmansur108-png.github.io/mansur_99/"
 PHONE_NUMBER = "+998939703088"
 TG_LINK = "https://t.me/usta_mansur_uz"
@@ -75,6 +75,7 @@ def handle_text(message):
     bot.send_message(message.chat.id, info, parse_mode="HTML", reply_markup=inline)
 
 
-if name == "main":
+if __name__ == "__main__":
     threading.Thread(target=run_web_server, daemon=True).start()
     bot.infinity_polling(skip_pending=True)
+    
