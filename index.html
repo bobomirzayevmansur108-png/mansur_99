@@ -1,412 +1,225 @@
-<!DOCTYPE html>
-<html lang="uz">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Usta Mansur — Qoraqalpog‘iston</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
-    body {
-      background: linear-gradient(180deg, #e0f2fe 0%, #f8fafc 45%, #fef9c3 100%);
-      color: #0f172a;
-      padding: 14px;
-      padding-bottom: 44px;
-    }
-    .card {
-      background: #ffffff;
-      border: 2px solid #bfdbfe;
-      border-radius: 18px;
-      padding: 16px;
-      margin-bottom: 14px;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
-    }
-    .top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-    .title {
-      font-size: 24px;
-      font-weight: 900;
-      color: #0f172a;
-    }
-    .lang-box {
-      display: flex;
-      gap: 6px;
-      background: #e2e8f0;
-      padding: 4px;
-      border-radius: 12px;
-    }
-    .lang-btn {
-      border: none;
-      background: transparent;
-      color: #0f172a;
-      font-weight: 900;
-      font-size: 14px;
-      padding: 7px 11px;
-      border-radius: 9px;
-      cursor: pointer;
-    }
-    .lang-btn.active {
-      background: #16a34a;
-      color: #ffffff;
-    }
-    .badge {
-      display: inline-block;
-      background: linear-gradient(90deg, #facc15, #f59e0b);
-      color: #0f172a;
-      font-weight: 900;
-      font-size: 15px;
-      padding: 6px 14px;
-      border-radius: 12px;
-      margin-bottom: 10px;
-    }
-    .desc {
-      font-size: 17px;
-      font-weight: 700;
-      line-height: 1.45;
-      color: #1e293b;
-    }
-    .note {
-      background: #dcfce7;
-      border: 2px solid #16a34a;
-      color: #14532d;
-      padding: 12px;
-      border-radius: 14px;
-      font-size: 16px;
-      font-weight: 800;
-      margin-top: 10px;
-    }
-    .sec-title {
-      font-size: 20px;
-      font-weight: 900;
-      margin-bottom: 12px;
-      color: #0f172a;
-    }
-    .search-box {
-      width: 100%;
-      padding: 14px;
-      font-size: 17px;
-      font-weight: 600;
-      border: 2px solid #3b82f6;
-      background: #f8fafc;
-      border-radius: 14px;
-      margin-bottom: 12px;
-      outline: none;
-    }
-    .grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    .cat-btn {
-      background: #ffffff;
-      border: 2px solid #93c5fd;
-      border-radius: 16px;
-      padding: 14px 10px;
-      font-size: 16px;
-      font-weight: 900;
-      color: #0f172a;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: flex-start;
-      gap: 8px;
-      text-align: left;
-      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.08);
-    }
-    .cat-btn.active {
-      background: linear-gradient(135deg, #2563eb, #1d4ed8);
-      color: #ffffff;
-      border-color: #1e40af;
-    }
-    .cat-icon {
-      font-size: 22px;
-      line-height: 1;
-      flex-shrink: 0;
-    }
-    .contact-box {
-      background: linear-gradient(135deg, #ecfdf5 0%, #eff6ff 100%);
-      border: 2px solid #16a34a;
-      border-radius: 18px;
-      padding: 16px;
-      margin-bottom: 14px;
-      box-shadow: 0 4px 14px rgba(22, 163, 74, 0.12);
-    }
-    .phone-box {
-      background: #ffffff;
-      border: 2px solid #16a34a;
-      border-radius: 14px;
-      padding: 12px;
-      text-align: center;
-      font-size: 22px;
-      font-weight: 900;
-      color: #15803d;
-      margin: 10px 0;
-    }
-    .btn {
-      display: block;
-      width: 100%;
-      text-align: center;
-      text-decoration: none;
-      font-size: 18px;
-      font-weight: 900;
-      padding: 14px;
-      border-radius: 14px;
-      border: none;
-      cursor: pointer;
-      margin-top: 10px;
-    }
-    .btn-green { background: #16a34a; color: #ffffff; }
-    .btn-yellow { background: #facc15; color: #0f172a; border: 2px solid #eab308; }
-    .btn-blue { background: #0284c7; color: #ffffff; }
-    .media-item {
-      background: #f8fafc;
-      border: 2px solid #cbd5e1;
-      border-radius: 16px;
-      padding: 12px;
-      margin-bottom: 14px;
-    }
-    .media-label {
-      font-size: 17px;
-      font-weight: 900;
-      margin-bottom: 8px;
-      color: #0f172a;
-    }
-    .media-item img, .media-item video {
-      width: 100%;
-      border-radius: 12px;
-      display: block;
-      max-height: 460px;
-      object-fit: cover;
-      background: #000;
-    }
-    .media-item audio { width: 100%; margin-top: 6px; }
-    .empty-msg {
-      font-size: 16px;
-      color: #475569;
-      font-weight: 700;
-      padding: 10px 0;
-    }
-  </style>
-</head>
-<body>
+import base64
+import os
+import re
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, HTTPServer
+import requests
+import telebot
 
-  <div class="card">
-    <div class="top-bar">
-      <div class="title" id="mainTitle">Usta Mansur</div>
-      <div class="lang-box">
-        <button id="btnUz" class="lang-btn active" onclick="setLang('uz')">UZ</button>
-        <button id="btnRu" class="lang-btn" onclick="setLang('ru')">RU</button>
-      </div>
-    </div>
-    <div class="badge" id="regionBadge">Qoraqalpog‘iston • Qo‘ng‘irot</div>
-    <p class="desc" id="heroDesc">
-      Kategoriyani tanlang va usta bilan to‘g‘ridan-to‘g‘ri bog‘laning.
-    </p>
-    <div class="note" id="trustNote">
-      Karta yoki shaxsiy ma’lumot kiritish shart emas. Barcha ish namunalari shu yerda.
-    </div>
-  </div>
+BOT_TOKEN = os.environ.get("BOT_TOKEN", "").strip()
+GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "").strip()
+GITHUB_REPO = os.environ.get("GITHUB_REPO", "bobomirzayevmansur108-png/mansur_99").strip()
+GITHUB_BRANCH = os.environ.get("GITHUB_BRANCH", "main").strip()
+HTML_FILE_PATH = "index.html"
+MEDIA_FOLDER = "media"
+MARKER = "// AUTO_MEDIA_START"
 
-  <div class="card">
-    <div class="sec-title" id="catSecTitle">Xizmat kategoriyalari:</div>
-    <input id="searchInput" class="search-box" type="text" placeholder="Kategoriyani qidiring..." oninput="renderCategories()" />
-    <div id="catGrid" class="grid"></div>
-  </div>
+if not BOT_TOKEN:
+    raise RuntimeError("BOT_TOKEN muhit o'zgaruvchisi topilmadi.")
 
-  <div class="contact-box">
-    <div id="selectedCatTitle" style="font-size:21px; font-weight:900; color:#0f172a;">🧱 Kafelchi</div>
-    <div id="phoneLabel" style="font-size:16px; font-weight:800; margin-top:6px;">Usta raqami:</div>
-    <div class="phone-box">+998939703088</div>
-    <div id="tgLabel" style="font-size:17px; font-weight:900;">Telegram: @usta_mansur_uz</div>
-    <a id="callBtn" class="btn btn-green" href="tel:+998939703088">📞 Qo‘ng‘iroq qilish</a>
-    <button id="copyBtn" class="btn btn-yellow" onclick="copyPhone()">📋 Raqamni nusxalash</button>
-    <a id="tgBtn" class="btn btn-blue" href="https://t.me/usta_mansur_uz" onclick="openTelegram(event)">✈️ Telegram’da yozish</a>
-  </div>
+bot = telebot.TeleBot(BOT_TOKEN, parse_mode="HTML")
 
-  <div class="card">
-    <div class="sec-title" id="mediaSecTitle">Ish namunalari (Rasm, Video, Qo‘shiq)</div>
-    <div id="mediaList"></div>
-  </div>
 
-  <script>
-    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-    if (tg) { tg.expand(); }
+class HealthHandler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.send_header("Content-type", "text/plain; charset=utf-8")
+        self.end_headers()
+        self.wfile.write(b"Usta Mansur bot ishlapyapti")
 
-    let currentLang = "uz";
-    let selectedIndex = 5; // Kafelchi
+    def log_message(self, format, *args):
+        return
 
-    const CATEGORIES = [
-      { icon: "⚡", uz: "Elektrik", ru: "Электрик" },
-      { icon: "🚿", uz: "Santexnik", ru: "Сантехник" },
-      { icon: "🪑", uz: "Mebel yig‘ish", ru: "Сборка мебели" },
-      { icon: "🖌️", uz: "Bo‘yoqchi", ru: "Маляр" },
-      { icon: "🧱", uz: "Kafelchi", ru: "Плиточник" },
-      { icon: "🔐", uz: "Qulf / Eshik", ru: "Замки / Двери" },
-      { icon: "🏗️", uz: "Fundament", ru: "Фундамент" },
-      { icon: "📐", uz: "Stiyashka", ru: "Стяжка" },
-      { icon: "🎨", uz: "Malyarchik", ru: "Малярные работы" },
-      { icon: " ceiling", uz: "Patalok", ru: "Потолок", emoji: "⬜" },
-      { icon: "🔥", uz: "Svarchik", ru: "Сварщик" },
-      { icon: "🪵", uz: "Pol / qoqish", ru: "Настил пола" },
-      { icon: "🚪", uz: "Eshik / oyna", ru: "Двери / окна" },
-      { icon: "🪚", uz: "Plotnik", ru: "Плотник" },
-      { icon: "🧱", uz: "Shkaturka", ru: "Штукатурка" },
-      { icon: "🧻", uz: "Oboy / yopishtirish", ru: "Поклейка обоев" },
-      { icon: "🏠", uz: "Shifer / qoqish", ru: "Укладка шифера" },
-      { icon: "🛠️", uz: "Boshqa xizmat", ru: "Другие услуги" }
-    ].map(c => ({ icon: c.emoji || c.icon, uz: c.uz, ru: c.ru }));
 
-    const TEXTS = {
-      uz: {
-        title: "Usta Mansur",
-        badge: "Qoraqalpog‘iston • Qo‘ng‘irot",
-        desc: "Kategoriyani tanlang va usta bilan to‘g‘ridan-to‘g‘ri bog‘laning.",
-        note: "Karta yoki shaxsiy ma’lumot kiritish shart emas. Barcha ish namunalari shu yerda.",
-        catTitle: "Xizmat kategoriyalari:",
-        searchPlaceholder: "Kategoriyani qidiring...",
-        phoneLabel: "Usta raqami:",
-        tgLabel: "Telegram: @usta_mansur_uz",
-        callBtn: "📞 Qo‘ng‘iroq qilish",
-        copyBtn: "📋 Raqamni nusxalash",
-        tgBtn: "✈️ Telegram’da yozish",
-        copied: "Raqam nusxalandi: ",
-        mediaTitle: "Ish namunalari (Rasm, Video, Qo‘shiq)",
-        emptyMedia: "Hozircha rasm, video yoki qo‘shiq yuklanmagan."
-      },
-      ru: {
-        title: "Уста Мансур",
-        badge: "Каракалпакстан • Кунград",
-        desc: "Выберите категорию и свяжитесь с мастером напрямую.",
-        note: "Вводить карту или личные данные не нужно. Примеры работ здесь.",
-        catTitle: "Категории услуг:",
-        searchPlaceholder: "Поиск категории...",
-        phoneLabel: "Номер мастера:",
-        tgLabel: "Telegram: @usta_mansur_uz",
-        callBtn: "📞 Позвонить",
-        copyBtn: "📋 Скопировать номер",
-        tgBtn: "✈️ Написать в Telegram",
-        copied: "Номер скопирован: ",
-        mediaTitle: "Примеры работ (Фото, Видео, Музыка)",
-        emptyMedia: "Фото, видео или музыка пока не добавлены."
-      }
-    };
+def start_health_server():
+    port = int(os.environ.get("PORT", "10000"))
+    server = HTTPServer(("0.0.0.0", port), HealthHandler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
 
-    const MEDIA_ITEMS = [
-      // AUTO_MEDIA_START
-    ];
 
-    function setLang(lang) {
-      currentLang = lang;
-      document.getElementById("btnUz").classList.toggle("active", lang === "uz");
-      document.getElementById("btnRu").classList.toggle("active", lang === "ru");
+def gh_headers():
+    headers = {"Accept": "application/vnd.github+json"}
+    if GITHUB_TOKEN:
+        headers["Authorization"] = f"Bearer {GITHUB_TOKEN}"
+    return headers
 
-      const t = TEXTS[lang];
-      document.getElementById("mainTitle").textContent = t.title;
-      document.getElementById("regionBadge").textContent = t.badge;
-      document.getElementById("heroDesc").textContent = t.desc;
-      document.getElementById("trustNote").textContent = t.note;
-      document.getElementById("catSecTitle").textContent = t.catTitle;
-      document.getElementById("searchInput").placeholder = t.searchPlaceholder;
-      document.getElementById("phoneLabel").textContent = t.phoneLabel;
-      document.getElementById("tgLabel").textContent = t.tgLabel;
-      document.getElementById("callBtn").textContent = t.callBtn;
-      document.getElementById("copyBtn").textContent = t.copyBtn;
-      document.getElementById("tgBtn").textContent = t.tgBtn;
-      document.getElementById("mediaSecTitle").textContent = t.mediaTitle;
 
-      renderCategories();
-      renderMedia();
+def gh_get_file(path):
+    url = f"https://api.github.com/repos/{GITHUB_REPO}/contents/{path}"
+    params = {"ref": GITHUB_BRANCH}
+    resp = requests.get(url, headers=gh_headers(), params=params, timeout=30)
+    if resp.status_code == 404:
+        return None
+    resp.raise_for_status()
+    return resp.json()
+
+
+def gh_put_file(path, content_bytes, message, sha=None):
+    url = f"https://api.github.com/repos/{GITHUB_REPO}/contents/{path}"
+    payload = {
+        "message": message,
+        "content": base64.b64encode(content_bytes).decode("utf-8"),
+        "branch": GITHUB_BRANCH,
     }
+    if sha:
+        payload["sha"] = sha
+    resp = requests.put(url, headers=gh_headers(), json=payload, timeout=30)
+    resp.raise_for_status()
+    return resp.json()
 
-    function renderCategories() {
-      const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
-      const grid = document.getElementById("catGrid");
-      grid.innerHTML = "";
 
-      CATEGORIES.forEach((cat, idx) => {
-        const label = cat[currentLang];
-        if (q && !label.toLowerCase().includes(q)) return;
+def escape_js_str(text):
+    return (
+        text.replace("\\", "\\\\")
+        .replace('"', '\\"')
+        .replace("\n", " ")
+        .replace("\r", " ")
+    )
 
-        const btn = document.createElement("button");
-        btn.className = "cat-btn" + (idx === selectedIndex ? " active" : "");
-        btn.innerHTML = `<span class="cat-icon">${cat.icon}</span><span>${label}</span>`;
-        btn.onclick = () => {
-          selectedIndex = idx;
-          document.getElementById("selectedCatTitle").textContent = `${cat.icon} ${label}`;
-          renderCategories();
-        };
-        grid.appendChild(btn);
-      });
 
-      const activeCat = CATEGORIES[selectedIndex] || CATEGORIES[0];
-      document.getElementById("selectedCatTitle").textContent = `${activeCat.icon} ${activeCat[currentLang]}`;
+def publish_media_to_site(media_type, raw_bytes, ext, caption_text):
+    if not GITHUB_TOKEN:
+        raise RuntimeError("GITHUB_TOKEN kiritilmagan.")
+
+    timestamp = int(time.time())
+    clean_ext = ext.lstrip(".").lower()
+    repo_media_path = f"{MEDIA_FOLDER}/{media_type}_{timestamp}.{clean_ext}"
+
+    existing_media = gh_get_file(repo_media_path)
+    media_sha = existing_media.get("sha") if existing_media else None
+    gh_put_file(
+        repo_media_path,
+        raw_bytes,
+        f"Add {media_type} {repo_media_path}",
+        sha=media_sha,
+    )
+
+    html_info = gh_get_file(HTML_FILE_PATH)
+    if not html_info or "content" not in html_info:
+        raise RuntimeError("index.html GitHub'da topilmadi.")
+
+    html_sha = html_info["sha"]
+    html_text = base64.b64decode(html_info["content"]).decode("utf-8")
+
+    if MARKER not in html_text:
+        raise RuntimeError(f"index.html ichida {MARKER} belgisi topilmadi.")
+
+    default_titles = {
+        "image": "Ish namunasi (Rasm)",
+        "video": "Ish namunasi (Video)",
+        "audio": "Qo‘shiq / Audio",
     }
+    title = (caption_text or "").strip() or default_titles.get(media_type, "Ish namunasi")
+    safe_title = escape_js_str(title)
+    safe_src = f"{repo_media_path}?v={timestamp}"
 
-    function renderMedia() {
-      const box = document.getElementById("mediaList");
-      box.innerHTML = "";
+    js_entry = (
+        f'\n      {{ type: "{media_type}", title: "{safe_title}", src: "{safe_src}" }},'
+    )
+    updated_html = html_text.replace(MARKER, MARKER + js_entry, 1)
 
-      if (!MEDIA_ITEMS.length) {
-        box.innerHTML = `<div class="empty-msg">${TEXTS[currentLang].emptyMedia}</div>`;
-        return;
-      }
+    gh_put_file(
+        HTML_FILE_PATH,
+        updated_html.encode("utf-8"),
+        f"Update index.html with {media_type}",
+        sha=html_sha,
+    )
+    return repo_media_path
 
-      MEDIA_ITEMS.forEach(item => {
-        const wrap = document.createElement("div");
-        wrap.className = "media-item";
 
-        const label = document.createElement("div");
-        label.className = "media-label";
-        label.textContent = item.title;
-        wrap.appendChild(label);
+@bot.message_handler(commands=["start"])
+def handle_start(message):
+    text = (
+        "Assalomu alaykum! <b>Usta Mansur</b> (Qoraqalpog‘iston • Qo‘ng‘irot) botiga xush kelibsiz.\n\n"
+        "📞 Telefon: <b>+998939703088</b>\n"
+        "✈️ Telegram: <b>@usta_mansur_uz</b>\n\n"
+        "Xizmat namunasini saytga qo‘shish uchun shu yerga <b>rasm</b>, <b>video</b> yoki <b>audio/qo‘shiq</b> yuboring."
+    )
+    bot.reply_to(message, text)
 
-        if (item.type === "image") {
-          const img = document.createElement("img");
-          img.src = item.src;
-          img.alt = item.title;
-          wrap.appendChild(img);
-        } else if (item.type === "video") {
-          const vid = document.createElement("video");
-          vid.src = item.src;
-          vid.controls = true;
-          vid.playsInline = true;
-          wrap.appendChild(vid);
-        } else if (item.type === "audio") {
-          const aud = document.createElement("audio");
-          aud.src = item.src;
-          aud.controls = true;
-          wrap.appendChild(aud);
-        }
 
-        box.appendChild(wrap);
-      });
-    }
+@bot.message_handler(content_types=["photo"])
+def handle_photo(message):
+    wait_msg = bot.reply_to(message, "⏳ Rasm saytga joylanyapti...")
+    try:
+        file_info = bot.get_file(message.photo[-1].file_id)
+        raw_bytes = bot.download_file(file_info.file_path)
+        saved_path = publish_media_to_site("image", raw_bytes, "jpg", message.caption)
+        bot.edit_message_text(
+            f"✅ Rasm qo‘shildi!\nFayl: <code>{saved_path}</code>",
+            chat_id=wait_msg.chat.id,
+            message_id=wait_msg.message_id,
+        )
+    except Exception as e:
+        bot.edit_message_text(
+            f"❌ Xatolik: <code>{e}</code>",
+            chat_id=wait_msg.chat.id,
+            message_id=wait_msg.message_id,
+        )
 
-    function openTelegram(e) {
-      const url = "https://t.me/usta_mansur_uz";
-      if (tg && typeof tg.openTelegramLink === "function") {
-        e.preventDefault();
-        tg.openTelegramLink(url);
-      } else if (tg && typeof tg.openLink === "function") {
-        e.preventDefault();
-        tg.openLink(url);
-      }
-    }
 
-    function copyPhone() {
-      const num = "+998939703088";
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(num);
-      }
-      alert(TEXTS[currentLang].copied + num);
-    }
+@bot.message_handler(content_types=["video"])
+def handle_video(message):
+    wait_msg = bot.reply_to(message, "⏳ Video saytga joylanyapti...")
+    try:
+        file_info = bot.get_file(message.video.file_id)
+        raw_bytes = bot.download_file(file_info.file_path)
+        ext = "mp4"
+        if message.video.file_name and "." in message.video.file_name:
+            ext = message.video.file_name.rsplit(".", 1)[1]
+        saved_path = publish_media_to_site("video", raw_bytes, ext, message.caption)
+        bot.edit_message_text(
+            f"✅ Video qo‘shildi!\nFayl: <code>{saved_path}</code>",
+            chat_id=wait_msg.chat.id,
+            message_id=wait_msg.message_id,
+        )
+    except Exception as e:
+        bot.edit_message_text(
+            f"❌ Xatolik: <code>{e}</code>",
+            chat_id=wait_msg.chat.id,
+            message_id=wait_msg.message_id,
+        )
 
-    setLang("uz");
-  </script>
-</body>
-</html>
+
+@bot.message_handler(content_types=["audio", "voice"])
+def handle_audio(message):
+    wait_msg = bot.reply_to(message, "⏳ Audio/qo‘shiq saytga joylanyapti...")
+    try:
+        if message.content_type == "audio":
+            audio_obj = message.audio
+            ext = "mp3"
+            if audio_obj.file_name and "." in audio_obj.file_name:
+                ext = audio_obj.file_name.rsplit(".", 1)[1]
+            label = message.caption or audio_obj.title or audio_obj.file_name or "Qo‘shiq / Audio"
+        else:
+            audio_obj = message.voice
+            ext = "ogg"
+            label = message.caption or "Ovozli xabar"
+
+        file_info = bot.get_file(audio_obj.file_id)
+        raw_bytes = bot.download_file(file_info.file_path)
+        saved_path = publish_media_to_site("audio", raw_bytes, ext, label)
+        bot.edit_message_text(
+            f"✅ Audio/qo‘shiq qo‘shildi!\nFayl: <code>{saved_path}</code>",
+            chat_id=wait_msg.chat.id,
+            message_id=wait_msg.message_id,
+        )
+    except Exception as e:
+        bot.edit_message_text(
+            f"❌ Xatolik: <code>{e}</code>",
+            chat_id=wait_msg.chat.id,
+            message_id=wait_msg.message_id,
+        )
+
+
+if __name__ == "__main__":
+    start_health_server()
+    while True:
+        try:
+            bot.infinity_polling(skip_pending=True, timeout=30, long_polling_timeout=20)
+        except Exception as err:
+            print(f"Polling xatosi: {err}")
+            time.sleep(5)
+            
