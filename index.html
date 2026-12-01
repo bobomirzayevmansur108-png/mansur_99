@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mansur usta — Qoraqalpog'iston, Qo'ng'irot</title>
+  <title>Mansur usta — Qo'ng'irot, Qoraqalpog'iston</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     * {
       box-sizing: border-box;
@@ -11,24 +12,9 @@
     }
     body {
       margin: 0;
-      padding: 14px;
-      background: #141923;
-      color: #ffffff;
-    }
-    .header {
-      text-align: center;
-      margin-bottom: 14px;
-    }
-    .header h1 {
-      margin: 0 0 6px 0;
-      font-size: 24px;
-      color: #ffd426;
-    }
-    .header p {
-      margin: 0;
-      font-size: 16px;
-      font-weight: bold;
-      color: #e6ecf5;
+      padding: 12px;
+      background: #f2f4f7;
+      color: #111827;
     }
     .grid {
       display: grid;
@@ -36,98 +22,209 @@
       gap: 10px;
       margin-bottom: 14px;
     }
-    .srv-btn {
-      background: #e6b800;
-      color: #111111;
-      border: none;
-      border-radius: 10px;
-      padding: 16px 10px;
-      font-size: 18px;
+    .cat-btn {
+      background: #ffffff;
+      color: #111827;
+      border: 1px solid #d1d5db;
+      border-radius: 12px;
+      padding: 14px 10px;
+      font-size: 16px;
       font-weight: bold;
       cursor: pointer;
-      min-height: 68px;
-      line-height: 1.25;
+      min-height: 56px;
     }
-    .srv-btn.full {
-      grid-column: 1 / -1;
+    .cat-btn.active {
+      background: #fef9c3;
+      border-color: #eab308;
     }
-    .srv-btn:active {
-      transform: scale(0.98);
-      background: #ffcc00;
-    }
-    .card {
-      background: #136f43;
-      border: 2px solid #23a566;
-      border-radius: 12px;
+    .info-box {
+      background: #e9f9ef;
+      border: 2px solid #22a05b;
+      border-radius: 14px;
       padding: 16px;
+      margin-bottom: 14px;
     }
-    .card p {
-      margin: 0 0 10px 0;
+    .service-title {
+      margin: 0 0 8px 0;
+      font-size: 22px;
+      font-weight: bold;
+      color: #111827;
+    }
+    .label {
+      margin: 0 0 8px 0;
       font-size: 17px;
-      line-height: 1.4;
-      color: #ffffff;
+      color: #1f2937;
     }
-    .btn-call {
-      display: block;
-      width: 100%;
+    .phone-box {
+      background: #ffffff;
+      border: 2px solid #22a05b;
+      border-radius: 12px;
+      padding: 14px;
       text-align: center;
-      text-decoration: none;
-      background: #28a745;
-      color: #ffffff;
+      font-size: 24px;
+      font-weight: bold;
+      color: #0b7a3e;
+      margin-bottom: 12px;
+      user-select: all;
+    }
+    .tg-text {
+      margin: 0 0 14px 0;
       font-size: 18px;
       font-weight: bold;
-      padding: 14px 12px;
+      color: #111827;
+    }
+    .btn {
+      display: block;
+      width: 100%;
+      border: none;
       border-radius: 10px;
-      margin-top: 10px;
+      padding: 15px 12px;
+      font-size: 19px;
+      font-weight: bold;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
       margin-bottom: 10px;
     }
-    .btn-tg {
-      display: block;
-      width: 100%;
-      text-align: center;
-      text-decoration: none;
-      background: #1da1f2;
+    .btn:last-child {
+      margin-bottom: 0;
+    }
+    .btn-green {
+      background: #1ea84b;
       color: #ffffff;
-      font-size: 18px;
+    }
+    .btn-yellow {
+      background: #f4c418;
+      color: #111827;
+    }
+    .btn-blue {
+      background: #2563eb;
+      color: #ffffff;
+    }
+    .toast {
+      display: none;
+      text-align: center;
+      font-size: 15px;
       font-weight: bold;
-      padding: 14px 12px;
-      border-radius: 10px;
+      color: #0b7a3e;
+      margin: 4px 0 8px 0;
+    }
+    .samples-box {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+    }
+    .samples-box h3 {
+      margin: 0 0 10px 0;
+      font-size: 20px;
+      color: #111827;
+    }
+    .samples-box p {
+      margin: 0;
+      font-size: 16px;
+      color: #374151;
+      line-height: 1.45;
     }
   </style>
 </head>
 <body>
-  <div class="header">
-    <h1>Mansur usta</h1>
-    <p>Qoraqalpog'iston, Qo'ng'irot • Barcha remont xizmatlari</p>
-  </div>
-
   <div class="grid">
-    <button class="srv-btn" onclick="selectService('⚡ Elektrik')">⚡ Elektrik</button>
-    <button class="srv-btn" onclick="selectService('🚿 Santexnik')">🚿 Santexnik</button>
-    <button class="srv-btn" onclick="selectService('🧱 Kafelchi')">🧱 Kafelchi</button>
-    <button class="srv-btn" onclick="selectService('🏠 Tom / Gipsokarton')">🏠 Tom / Gipsokarton</button>
-    <button class="srv-btn" onclick="selectService('🎨 Suvoq / Malyar')">🎨 Suvoq / Malyar</button>
-    <button class="srv-btn" onclick="selectService('🏗️ Fundament')">🏗️ Fundament</button>
-    <button class="srv-btn" onclick="selectService('🔥 Svarchik')">🔥 Svarchik</button>
-    <button class="srv-btn" onclick="selectService('🚪 Eshik/oyna')">🚪 Eshik/oyna</button>
-    <button class="srv-btn full" onclick="selectService('🛠️ Barcha xizmatlar')">🛠️ Barcha xizmatlar</button>
+    <button class="cat-btn active" onclick="pickService(this, 'Elektrik')">⚡ Elektrik</button>
+    <button class="cat-btn" onclick="pickService(this, 'Santexnik')">🚿 Santexnik</button>
+    <button class="cat-btn" onclick="pickService(this, 'Kafelchi')">🧱 Kafelchi</button>
+    <button class="cat-btn" onclick="pickService(this, 'Tom / Gipsokarton')">🏠 Tom / Gipsokarton</button>
+    <button class="cat-btn" onclick="pickService(this, 'Suvoq / Malyar')">🎨 Suvoq / Malyar</button>
+    <button class="cat-btn" onclick="pickService(this, 'Fundament')">🏗️ Fundament</button>
+    <button class="cat-btn" onclick="pickService(this, 'Svarchik')">🔥 Svarchik</button>
+    <button class="cat-btn" onclick="pickService(this, 'Eshik / Oyna')">🚪 Eshik / Oyna</button>
   </div>
 
-  <div class="card">
-    <p id="selected-service"><strong>Tanlangan xizmat:</strong> Barcha xizmatlar</p>
-    <p><strong>Usta:</strong> Mansur usta (Qoraqalpog'iston, Qo'ng'irot)</p>
-    <p><strong>Telefon:</strong> +998939703088</p>
-    <p><strong>Telegram:</strong> @mansur300888</p>
-    <p>Narx kelishiladi. Telefon yoki Telegram orqali to'g'ridan-to'g'ri bog'laning.</p>
+  <div class="info-box">
+    <h2 id="srv-name" class="service-title">Elektrik</h2>
+    <p class="label">Usta raqami:</p>
+    <div id="phone-num" class="phone-box">+998939703088</div>
+    <p class="tg-text">Telegram: @mansur300888</p>
 
-    <a class="btn-call" href="tel:+998939703088">📞 Qo'ng'iroq qilish (+998939703088)</a>
-    <a class="btn-tg" href="https://t.me/mansur300888" target="_blank" rel="noopener noreferrer">💬 Telegramda yozish (@mansur300888)</a>
+    <a class="btn btn-green" href="tel:+998939703088">Qo'ng'iroq qilish</a>
+
+    <button type="button" class="btn btn-yellow" onclick="copyPhone()">Raqamni nusxalash</button>
+    <div id="copy-toast" class="toast">Raqam nusxalandi: +998939703088</div>
+
+    <button type="button" class="btn btn-blue" onclick="openTelegram()">Telegram’da yozish</button>
+  </div>
+
+  <div class="samples-box">
+    <h3>Ish namunalari</h3>
+    <p>Hozircha rasm yoki video yuklanmagan. Ishlar narxi usta bilan kelishiladi (Qo'ng'irot, Qoraqalpog'iston).</p>
   </div>
 
   <script>
-    function selectService(name) {
-      document.getElementById("selected-service").innerHTML =
-        "<strong>Tanlangan xizmat:</strong> " + name;
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    let currentService = "Elektrik";
+
+    function pickService(btn, serviceName) {
+      currentService = serviceName;
+      document.getElementById("srv-name").textContent = serviceName;
+      document.querySelectorAll(".cat-btn").forEach((el) => el.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    function copyPhone() {
+      const phone = "+998939703088";
+      const toast = document.getElementById("copy-toast");
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(phone).then(() => {
+          showToast(toast);
+        }).catch(() => {
+          fallbackCopy(phone, toast);
+        });
+      } else {
+        fallbackCopy(phone, toast);
+      }
+    }
+
+    function fallbackCopy(text, toast) {
+      const input = document.createElement("textarea");
+      input.value = text;
+      input.setAttribute("readonly", "");
+      input.style.position = "absolute";
+      input.style.left = "-9999px";
+      document.body.appendChild(input);
+      input.select();
+      try {
+        document.execCommand("copy");
+      } catch (e) {}
+      document.body.removeChild(input);
+      showToast(toast);
+    }
+
+    function showToast(toast) {
+      toast.style.display = "block";
+      setTimeout(() => {
+        toast.style.display = "none";
+      }, 2500);
+    }
+
+    function openTelegram() {
+      const username = "mansur300888";
+      const text = encodeURIComponent("Assalomu alaykum Mansur usta, " + currentService + " bo'yicha murojaat qilyapman.");
+      const url = `https://t.me/${username}?text=${text}`;
+
+      if (tg && typeof tg.openTelegramLink === "function") {
+        tg.openTelegramLink(url);
+      } else {
+        window.location.href = `tg://resolve?domain=${username}&text=${text}`;
+        setTimeout(() => {
+          window.open(url, "_blank");
+        }, 400);
+      }
     }
   </script>
 </body>
