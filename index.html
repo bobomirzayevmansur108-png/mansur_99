@@ -1,348 +1,81 @@
-<!DOCTYPE html>
-<html lang="uz">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Usta Mansur — Remont xizmatlari</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+import os
+import threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
+import telebot
+from telebot import types
 
-    body {
-      background: #f3f4f6;
-      color: #111827;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      padding-bottom: 36px;
-    }
+BOT_TOKEN = os.environ.get("BOT_TOKEN", "9214259864:AAGZSI_VxFETupn-n2_NQVVV_5qlqlj7Nfg")
+WEB_APP_URL = "https://bobomirzayevmansur108-png.github.io/mansur_99/"
+PHONE_NUMBER = "+998939703088"
+TG_LINK = "https://t.me/usta_mansur_uz"
 
-    .topbar {
-      background: #ffffff;
-      padding: 14px 16px;
-      border-bottom: 2px solid #e5e7eb;
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
+bot = telebot.TeleBot(BOT_TOKEN)
 
-    .brand-title {
-      font-size: 20px;
-      font-weight: 900;
-      color: #111827;
-      line-height: 1.2;
-    }
 
-    .brand-sub {
-      font-size: 13px;
-      font-weight: 700;
-      color: #2563eb;
-      margin-top: 2px;
-    }
+class HealthHandler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.send_header("Content-type", "text/plain; charset=utf-8")
+        self.end_headers()
+        self.wfile.write("Bot is running".encode("utf-8"))
 
-    .lang-box {
-      display: flex;
-      gap: 6px;
-      flex-shrink: 0;
-    }
+    def log_message(self, format, *args):
+        return
 
-    .lang-btn {
-      border: 2px solid #111827;
-      background: #ffffff;
-      color: #111827;
-      font-size: 14px;
-      font-weight: 900;
-      padding: 7px 11px;
-      border-radius: 10px;
-      cursor: pointer;
-    }
 
-    .lang-btn.active {
-      background: #111827;
-      color: #ffffff;
-    }
+def run_web_server():
+    port = int(os.environ.get("PORT", 10000))
+    server = HTTPServer(("0.0.0.0", port), HealthHandler)
+    server.serve_forever()
 
-    .hero {
-      margin: 14px 14px 10px;
-      background: linear-gradient(135deg, #0f172a, #1d4ed8);
-      color: #ffffff;
-      border-radius: 18px;
-      padding: 18px 16px;
-      box-shadow: 0 6px 18px rgba(29, 78, 216, 0.22);
-    }
 
-    .hero h1 {
-      font-size: 22px;
-      font-weight: 900;
-      margin-bottom: 6px;
-    }
+@bot.message_handler(commands=["start"])
+def send_welcome(message):
+    markup = types.ReplyKeyboardMarkup(resize_keyboard=True)
+    web_app_btn = types.KeyboardButton(
+        text="📱 Ilovani ochish (Usta Mansur)",
+        web_app=types.WebAppInfo(url=WEB_APP_URL),
+    )
+    markup.add(web_app_btn)
+    markup.add(
+        types.KeyboardButton("⚡ Elektrik"),
+        types.KeyboardButton("🚿 Santexnik"),
+    )
+    markup.add(
+        types.KeyboardButton("🧱 Kafelchi"),
+        types.KeyboardButton("🎨 Bo'yoqchi"),
+    )
+    markup.add(
+        types.KeyboardButton("🏠 Tom / Gipsokarton"),
+        types.KeyboardButton("🪵 Pol / Eshik / Plotnik"),
+    )
+    markup.add(types.KeyboardButton("📞 Bog'lanish"))
 
-    .hero p {
-      font-size: 15px;
-      font-weight: 600;
-      line-height: 1.4;
-      color: #e0e7ff;
-    }
+    text = (
+        "Assalomu alaykum! 👋\n"
+        "<b>Mansur usta — Qaraqalpog'iston (Qong'irot)</b>\n"
+        "Uy-joy remont xizmatlariga xush kelibsiz!\n\n"
+        "Kerakli xizmatni tanlang yoki pastdagi <b>«📱 Ilovani ochish»</b> tugmasini bosing. "
+        "Narx ish hajmiga qarab usta bilan kelishiladi."
+    )
+    bot.send_message(message.chat.id, text, parse_mode="HTML", reply_markup=markup)
 
-    .quick-contact {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin: 0 14px 14px;
-    }
 
-    .btn-call, .btn-tg {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      text-decoration: none;
-      font-size: 15px;
-      font-weight: 900;
-      padding: 14px 10px;
-      border-radius: 14px;
-      text-align: center;
-    }
+@bot.message_handler(func=lambda m: True)
+def handle_text(message):
+    inline = types.InlineKeyboardMarkup()
+    inline.add(types.InlineKeyboardButton("💬 Telegramda yozish", url=TG_LINK))
 
-    .btn-call {
-      background: #16a34a;
-      color: #ffffff;
-      border: 2px solid #15803d;
-    }
+    info = (
+        f"<b>{message.text}</b>\n\n"
+        f"Usta: <b>Mansur usta</b> (Qaraqalpog'iston / Qong'irot)\n"
+        f"Telefon: <b>{PHONE_NUMBER}</b>\n"
+        f"Narx ish hajmiga qarab usta bilan kelishiladi."
+    )
+    bot.send_message(message.chat.id, info, parse_mode="HTML", reply_markup=inline)
 
-    .btn-tg {
-      background: #0284c7;
-      color: #ffffff;
-      border: 2px solid #0369a1;
-    }
 
-    .section-title {
-      font-size: 19px;
-      font-weight: 900;
-      color: #111827;
-      margin: 14px 14px 10px;
-    }
-
-    .grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      padding: 0 14px;
-    }
-
-    .cat-card {
-      background: #ffffff;
-      border: 2px solid #d1d5db;
-      border-radius: 16px;
-      padding: 14px 10px;
-      text-align: center;
-      cursor: pointer;
-      transition: transform 0.12s ease, border-color 0.12s ease;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
-    }
-
-    .cat-card:active {
-      transform: scale(0.97);
-      border-color: #111827;
-    }
-
-    .cat-icon {
-      width: 52px;
-      height: 52px;
-      border-radius: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 0 auto 10px;
-      font-size: 26px;
-      font-weight: 900;
-      color: #ffffff;
-    }
-
-    .cat-name {
-      font-size: 16px;
-      font-weight: 900;
-      color: #111827;
-      line-height: 1.25;
-    }
-
-    .media-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      padding: 0 14px;
-    }
-
-    .media-card {
-      background: #ffffff;
-      border: 2px solid #e5e7eb;
-      border-radius: 16px;
-      padding: 12px;
-    }
-
-    .media-title {
-      font-size: 16px;
-      font-weight: 800;
-      margin-bottom: 8px;
-      color: #111827;
-    }
-
-    .media-card img,
-    .media-card video {
-      width: 100%;
-      border-radius: 12px;
-      max-height: 320px;
-      object-fit: cover;
-      background: #000000;
-    }
-
-    .media-card audio {
-      width: 100%;
-      margin-top: 4px;
-    }
-
-    .media-empty {
-      background: #ffffff;
-      border: 2px dashed #cbd5e1;
-      border-radius: 14px;
-      padding: 16px;
-      text-align: center;
-      font-size: 15px;
-      font-weight: 700;
-      color: #4b5563;
-    }
-
-    /* Bog'lanish oynasi (Modal) */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.65);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-box {
-      width: 100%;
-      max-width: 420px;
-      background: #ffffff;
-      border-radius: 20px;
-      padding: 20px 16px;
-      border: 2px solid #111827;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
-    }
-
-    .modal-cat {
-      font-size: 21px;
-      font-weight: 900;
-      color: #111827;
-      margin-bottom: 8px;
-    }
-
-    .modal-note {
-      font-size: 15px;
-      font-weight: 700;
-      color: #374151;
-      line-height: 1.45;
-      margin-bottom: 16px;
-    }
-
-    .modal-actions {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .btn-close {
-      background: #e5e7eb;
-      color: #111827;
-      border: none;
-      font-size: 16px;
-      font-weight: 900;
-      padding: 13px;
-      border-radius: 12px;
-      cursor: pointer;
-      margin-top: 4px;
-    }
-  </style>
-</head>
-<body>
-  <div class="topbar">
-    <div>
-      <div class="brand-title" id="ui-brand">Usta Mansur</div>
-      <div class="brand-sub" id="ui-loc">Qoraqalpog‘iston • Qo‘ng‘irot</div>
-    </div>
-    <div class="lang-box">
-      <button class="lang-btn active" id="btn-uz" onclick="setLang('uz')">UZ</button>
-      <button class="lang-btn" id="btn-ru" onclick="setLang('ru')">RU</button>
-    </div>
-  </div>
-
-  <div class="hero">
-    <h1 id="ui-hero-title">Barcha remont xizmatlari</h1>
-    <p id="ui-hero-sub">Kerakli xizmatni tanlang va usta bilan to‘g‘ridan-to‘g‘ri bog‘laning.</p>
-  </div>
-
-  <div class="quick-contact">
-    <a class="btn-call" href="tel:+998939703088" id="ui-call-btn">📞 +998939703088</a>
-    <a class="btn-tg" href="https://t.me/usta_mansur_uz" target="_blank" id="ui-tg-btn">✈️ @usta_mansur_uz</a>
-  </div>
-
-  <div class="section-title" id="ui-cat-heading">Xizmat turlari (18 ta)</div>
-  <div class="grid" id="categories-grid"></div>
-
-  <div class="section-title" id="ui-media-heading">Ish namunalari va audio</div>
-  <div class="media-list" id="media-list"></div>
-
-  <div class="modal-backdrop" id="contact-modal">
-    <div class="modal-box">
-      <div class="modal-cat" id="modal-title">Xizmat</div>
-      <div class="modal-note" id="modal-desc">
-        Narx ish hajmiga qarab usta bilan kelishiladi. Bog‘lanish uchun quyidagi tugmalardan foydalaning:
-      </div>
-      <div class="modal-actions">
-        <a class="btn-call" href="tel:+998939703088" id="modal-call">📞 Qo‘ng‘iroq qilish: +998939703088</a>
-        <a class="btn-tg" href="https://t.me/usta_mansur_uz" target="_blank" id="modal-tg">✈️ Telegram: @usta_mansur_uz</a>
-        <button class="btn-close" id="modal-close" onclick="closeModal()">Yopish</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    if (window.Telegram && window.Telegram.WebApp) {
-      window.Telegram.WebApp.ready();
-      window.Telegram.WebApp.expand();
-    }
-
-    const CATEGORIES = [
-      { id: "elektrik", uz: "Elektrik", ru: "Электрик", icon: "⚡", color: "#eab308" },
-      { id: "santexnik", uz: "Santexnik", ru: "Сантехник", icon: "🚿", color: "#0284c7" },
-      { id: "mebel", uz: "Mebel yig‘ish", ru: "Сборка мебели", icon: "🪑", color: "#8b5cf6" },
-      { id: "boyoqchi", uz: "Bo‘yoqchi", ru: "Маляр-покраска", icon: "🖌️", color: "#ec4899" },
-      { id: "kafelchi", uz: "Kafelchi", ru: "Кафельщик", icon: "🧱", color: "#f97316" },
-      { id: "qulf_eshik", uz: "Qulf/Eshik", ru: "Замки / Двери", icon: "🔐", color: "#475569" },
-      { id: "fundament", uz: "Fundament", ru: "Фундамент", icon: "🏗️", color: "#78350f" },
-      { id: "stiyashka", uz: "Stiyashka", ru: "Стяжка пола", icon: "📐", color: "#0d9488" },
-      { id: "malyarchik", uz: "Malyarchik", ru: "Малярные работы", icon: "🎨", color: "#db2777" },
-      { id: "patalok", uz: "Patalok", ru: "Потолки", icon: " ceiling".trim() === "ceiling" ? "⬜" : "⬜", color: "#4f46e5" },
-      { id: "svarchik", uz: "Svarchik", ru: "Сварщик", icon: "🔥", color: "#dc2626" },
-      { id: "pol_qoqish", uz: "Pol/qoqish", ru: "Настил полов", icon: "🪵", color: "#a16207" },
-      { id: "eshik_oyna", uz: "Eshik/oyna", ru: "Окна и двери", icon: "🪟", color: "#2563eb" },
-      { id: "plotnik", uz: "Plotnik", ru: "Плотник", icon: "🪚", color: "#92400e" },
-      { id: "shkaturka", uz: "Shkaturka", ru: "Штукатурка", icon: "🧱", color: "#65a30d" },
-      { id: "oboy", uz: "Oboy/yopishtirish", ru: "Поклейка обоев", icon: "📜", color: "#9333ea" },
-      { id: "shifer", uz: "Shifer/qoqish", ru: "Кровля / Шифер", icon: "🏠", color: "#15803d" },
-      { id: "boshqa", uz: "Boshqa xizmat", ru: "Другие услуги", icon: "🛠️", color: "#1f2937
-      
+if __name__ == "__main__":
+    threading.Thread(target=run_web_server, daemon=True).start()
+    bot.infinity_polling(skip_pending=True)
+    
