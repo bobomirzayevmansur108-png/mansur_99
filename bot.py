@@ -8,7 +8,7 @@ from telebot import types
 BOT_TOKEN = os.environ.get("BOT_TOKEN", "9162722553:AAG7ykeixHrM9fzhq4ZFsvVOpp19Two_bMo")
 WEB_APP_URL = "https://bobomirzayevmansur108-png.github.io/mansur_99/"
 PHONE_NUMBER = "+998939703088"
-TG_LINK = "https://t.me/usta_mansur_uz"
+TG_LINK = "https://t.me/mansur300888"
 
 bot = telebot.TeleBot(BOT_TOKEN)
 
