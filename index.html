@@ -3,306 +3,132 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mansur usta — Qaraqalpogʻiston Qongʻirot</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <title>Mansur usta — Qoraqalpog'iston, Qo'ng'irot</title>
   <style>
+    * {
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
     body {
       margin: 0;
       padding: 14px;
-      font-family: Arial, sans-serif;
-      background: #111827;
+      background: #141923;
       color: #ffffff;
     }
-    .lang-bar {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 8px;
+    .header {
+      text-align: center;
       margin-bottom: 14px;
     }
-    .lang-btn {
-      background: #374151;
-      color: #ffffff;
-      border: 2px solid #9ca3af;
-      border-radius: 0;
-      padding: 12px 6px;
-      font-size: 16px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .lang-btn.active {
-      background: #eab308;
-      color: #111827;
-      border-color: #fef08a;
-    }
-    .card {
-      background: #1f2937;
-      border: 2px solid #4b5563;
-      border-radius: 0;
-      padding: 16px;
-      margin-bottom: 16px;
-    }
-    .master-title {
-      margin: 0 0 8px 0;
-      font-size: 28px;
-      font-weight: 900;
-      color: #facc15;
-    }
-    .region-big {
-      margin: 0 0 12px 0;
+    .header h1 {
+      margin: 0 0 6px 0;
       font-size: 24px;
-      font-weight: 900;
-      color: #ffffff;
-      line-height: 1.25;
+      color: #ffd426;
     }
-    p {
-      margin: 6px 0;
-      font-size: 17px;
-      line-height: 1.45;
-    }
-    .menu-label {
-      margin: 0 0 12px 0;
-      font-size: 20px;
-      font-weight: 800;
-      color: #fde047;
+    .header p {
+      margin: 0;
+      font-size: 16px;
+      font-weight: bold;
+      color: #e6ecf5;
     }
     .grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin: 12px 0 16px 0;
+      gap: 10px;
+      margin-bottom: 14px;
     }
-    .service-btn {
-      background: #eab308;
-      color: #111827;
-      border: 2px solid #fef08a;
-      border-radius: 0;
-      padding: 20px 10px;
+    .srv-btn {
+      background: #e6b800;
+      color: #111111;
+      border: none;
+      border-radius: 10px;
+      padding: 16px 10px;
       font-size: 18px;
-      font-weight: 900;
-      line-height: 1.3;
-      min-height: 74px;
+      font-weight: bold;
       cursor: pointer;
-      text-align: center;
+      min-height: 68px;
+      line-height: 1.25;
     }
-    .service-btn.active {
-      background: #fde047;
-      color: #000000;
-      border: 3px solid #ffffff;
+    .srv-btn.full {
+      grid-column: 1 / -1;
     }
-    .contact-box {
-      background: #064e3b;
-      border: 2px solid #10b981;
-      border-radius: 0;
+    .srv-btn:active {
+      transform: scale(0.98);
+      background: #ffcc00;
+    }
+    .card {
+      background: #136f43;
+      border: 2px solid #23a566;
+      border-radius: 12px;
       padding: 16px;
-      margin-top: 12px;
     }
-    .call-btn {
+    .card p {
+      margin: 0 0 10px 0;
+      font-size: 17px;
+      line-height: 1.4;
+      color: #ffffff;
+    }
+    .btn-call {
       display: block;
+      width: 100%;
       text-align: center;
       text-decoration: none;
-      background: #22c55e;
-      color: #052e16;
-      font-size: 18px;
-      font-weight: 900;
-      padding: 15px;
-      border-radius: 0;
-      margin-top: 12px;
-    }
-    .tg-btn {
-      display: block;
-      text-align: center;
-      text-decoration: none;
-      background: #0ea5e9;
+      background: #28a745;
       color: #ffffff;
       font-size: 18px;
-      font-weight: 900;
-      padding: 14px;
-      border-radius: 0;
+      font-weight: bold;
+      padding: 14px 12px;
+      border-radius: 10px;
       margin-top: 10px;
+      margin-bottom: 10px;
+    }
+    .btn-tg {
+      display: block;
+      width: 100%;
+      text-align: center;
+      text-decoration: none;
+      background: #1da1f2;
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: bold;
+      padding: 14px 12px;
+      border-radius: 10px;
     }
   </style>
 </head>
 <body>
-  <div class="lang-bar">
-    <button id="btn-uz" class="lang-btn active" onclick="setLang('uz')">Oʻzbek</button>
-    <button id="btn-ru" class="lang-btn" onclick="setLang('ru')">Русский</button>
-    <button id="btn-en" class="lang-btn" onclick="setLang('en')">English</button>
+  <div class="header">
+    <h1>Mansur usta</h1>
+    <p>Qoraqalpog'iston, Qo'ng'irot • Barcha remont xizmatlari</p>
+  </div>
+
+  <div class="grid">
+    <button class="srv-btn" onclick="selectService('⚡ Elektrik')">⚡ Elektrik</button>
+    <button class="srv-btn" onclick="selectService('🚿 Santexnik')">🚿 Santexnik</button>
+    <button class="srv-btn" onclick="selectService('🧱 Kafelchi')">🧱 Kafelchi</button>
+    <button class="srv-btn" onclick="selectService('🏠 Tom / Gipsokarton')">🏠 Tom / Gipsokarton</button>
+    <button class="srv-btn" onclick="selectService('🎨 Suvoq / Malyar')">🎨 Suvoq / Malyar</button>
+    <button class="srv-btn" onclick="selectService('🏗️ Fundament')">🏗️ Fundament</button>
+    <button class="srv-btn" onclick="selectService('🔥 Svarchik')">🔥 Svarchik</button>
+    <button class="srv-btn" onclick="selectService('🚪 Eshik/oyna')">🚪 Eshik/oyna</button>
+    <button class="srv-btn full" onclick="selectService('🛠️ Barcha xizmatlar')">🛠️ Barcha xizmatlar</button>
   </div>
 
   <div class="card">
-    <h1 id="t-master" class="master-title">Mansur usta</h1>
-    <div id="t-region-big" class="region-big">Qaraqalpogʻiston Qongʻirot</div>
-    <p><strong id="t-dir-lbl">Yoʻnalish:</strong> <span id="t-dir-val">Uy-joy remont va qurilish ishlari</span></p>
-    <p><strong id="t-price-lbl">Narx:</strong> <span id="t-price-val">Ish hajmiga qarab usta bilan kelishiladi</span></p>
-  </div>
+    <p id="selected-service"><strong>Tanlangan xizmat:</strong> Barcha xizmatlar</p>
+    <p><strong>Usta:</strong> Mansur usta (Qoraqalpog'iston, Qo'ng'irot)</p>
+    <p><strong>Telefon:</strong> +998939703088</p>
+    <p><strong>Telegram:</strong> @mansur300888</p>
+    <p>Narx kelishiladi. Telefon yoki Telegram orqali to'g'ridan-to'g'ri bog'laning.</p>
 
-  <div class="card">
-    <p id="t-menu-lbl" class="menu-label">Xizmat turini tanlang:</p>
-    <div class="grid">
-      <button class="service-btn" data-key="santexnika" onclick="selectService('santexnika')">🚿 Santexnika</button>
-      <button class="service-btn" data-key="elektrik" onclick="selectService('elektrik')">⚡ Elektrik</button>
-      <button class="service-btn" data-key="kafel" onclick="selectService('kafel')">🧱 Kafel</button>
-      <button class="service-btn" data-key="pol" onclick="selectService('pol')">🪵 Pol / Stiyashka</button>
-      <button class="service-btn" data-key="patalok" onclick="selectService('patalok')">🏠 Patalok / Gipsokarton</button>
-      <button class="service-btn" data-key="tom" onclick="selectService('tom')">🔨 Tom / Shifer</button>
-      <button class="service-btn" data-key="malyar" onclick="selectService('malyar')">🎨 Suvoq / Malyar</button>
-      <button class="service-btn" data-key="fundament" onclick="selectService('fundament')">🏗️ Fundament</button>
-      <button class="service-btn" data-key="svarchik" onclick="selectService('svarchik')">🔥 Svarchik</button>
-      <button class="service-btn" data-key="eshik_oyna" onclick="selectService('eshik_oyna')">🚪 Eshik/oyna</button>
-      <button class="service-btn" data-key="barcha" onclick="selectService('barcha')">🛠️ Barcha xizmatlar</button>
-    </div>
-
-    <div class="contact-box">
-      <p><strong id="t-sel-lbl">Tanlangan xizmat:</strong> <span id="t-sel-val">Barcha xizmatlar</span></p>
-      <p><strong id="t-usta-lbl">Usta:</strong> <span id="t-usta-val">Mansur usta (Qaraqalpogʻiston Qongʻirot)</span></p>
-      <p><strong id="t-phone-lbl">Telefon:</strong> +998939703088</p>
-      <p id="t-note">Narx kelishiladi. Telefon yoki Telegram orqali toʻgʻridan-toʻgʻri bogʻlaning.</p>
-      <a id="t-call-btn" class="call-btn" href="tel:+998939703088">📞 Qoʻngʻiroq qilish (+998939703088)</a>
-      <a id="t-tg-btn" class="tg-btn" href="https://t.me/usta_mansur_uz" target="_blank">💬 Telegramda yozish</a>
-    </div>
+    <a class="btn-call" href="tel:+998939703088">📞 Qo'ng'iroq qilish (+998939703088)</a>
+    <a class="btn-tg" href="https://t.me/mansur300888" target="_blank" rel="noopener noreferrer">💬 Telegramda yozish (@mansur300888)</a>
   </div>
 
   <script>
-    if (window.Telegram && window.Telegram.WebApp) {
-      window.Telegram.WebApp.ready();
-      window.Telegram.WebApp.expand();
+    function selectService(name) {
+      document.getElementById("selected-service").innerHTML =
+        "<strong>Tanlangan xizmat:</strong> " + name;
     }
-
-    let currentLang = "uz";
-    let selectedKey = "barcha";
-
-    const translations = {
-      uz: {
-        master: "Mansur usta",
-        regionBig: "Qaraqalpogʻiston Qongʻirot",
-        dirLbl: "Yoʻnalish:",
-        dirVal: "Uy-joy remont va qurilish ishlari",
-        priceLbl: "Narx:",
-        priceVal: "Ish hajmiga qarab usta bilan kelishiladi",
-        menuLbl: "Xizmat turini tanlang:",
-        selLbl: "Tanlangan xizmat:",
-        ustaLbl: "Usta:",
-        ustaVal: "Mansur usta (Qaraqalpogʻiston Qongʻirot)",
-        phoneLbl: "Telefon:",
-        note: "Narx kelishiladi. Telefon yoki Telegram orqali toʻgʻridan-toʻgʻri bogʻlaning.",
-        callBtn: "📞 Qoʻngʻiroq qilish (+998939703088)",
-        tgBtn: "💬 Telegramda yozish",
-        services: {
-          santexnika: "🚿 Santexnika",
-          elektrik: "⚡ Elektrik",
-          kafel: "🧱 Kafel",
-          pol: "🪵 Pol / Stiyashka",
-          patalok: "🏠 Patalok / Gipsokarton",
-          tom: "🔨 Tom / Shifer",
-          malyar: "🎨 Suvoq / Malyar",
-          fundament: "🏗️ Fundament",
-          svarchik: "🔥 Svarchik",
-          eshik_oyna: "🚪 Eshik/oyna",
-          barcha: "🛠️ Barcha xizmatlar"
-        }
-      },
-      ru: {
-        master: "Мастер Мансур",
-        regionBig: "Каракалпакстан Кунград",
-        dirLbl: "Направление:",
-        dirVal: "Ремонт и строительство жилых домов",
-        priceLbl: "Цена:",
-        priceVal: "Цена договорная с мастером по объёму работ",
-        menuLbl: "Выберите вид услуги:",
-        selLbl: "Выбранная услуга:",
-        ustaLbl: "Мастер:",
-        ustaVal: "Мастер Мансур (Каракалпакстан Кунград)",
-        phoneLbl: "Телефон:",
-        note: "Цена договорная. Свяжитесь напрямую по телефону или в Telegram.",
-        callBtn: "📞 Позвонить (+998939703088)",
-        tgBtn: "💬 Написать в Telegram",
-        services: {
-          santexnika: "🚿 Сантехника",
-          elektrik: "⚡ Электрик",
-          kafel: "🧱 Кафель",
-          pol: "🪵 Пол / Стяжка",
-          patalok: "🏠 Потолок / Гипсокартон",
-          tom: "🔨 Крыша / Шифер",
-          malyar: "🎨 Штукатурка / Малярка",
-          fundament: "🏗️ Фундамент",
-          svarchik: "🔥 Сварщик",
-          eshik_oyna: "🚪 Двери/окна",
-          barcha: "🛠️ Все услуги"
-        }
-      },
-      en: {
-        master: "Master Mansur",
-        regionBig: "Karakalpakstan Kungrad",
-        dirLbl: "Specialty:",
-        dirVal: "Home renovation and construction work",
-        priceLbl: "Price:",
-        priceVal: "Agreed directly with the master based on work scope",
-        menuLbl: "Select a service:",
-        selLbl: "Selected service:",
-        ustaLbl: "Master:",
-        ustaVal: "Master Mansur (Karakalpakstan Kungrad)",
-        phoneLbl: "Phone:",
-        note: "Price is negotiable. Contact directly by phone or Telegram.",
-        callBtn: "📞 Call now (+998939703088)",
-        tgBtn: "💬 Message on Telegram",
-        services: {
-          santexnika: "🚿 Plumbing",
-          elektrik: "⚡ Electrician",
-          kafel: "🧱 Tile work",
-          pol: "🪵 Floor / Screed",
-          patalok: "🏠 Ceiling / Drywall",
-          tom: "🔨 Roof / Slate",
-          malyar: "🎨 Plaster / Painting",
-          fundament: "🏗️ Foundation",
-          svarchik: "🔥 Welder",
-          eshik_oyna: "🚪 Doors/windows",
-          barcha: "🛠️ All services"
-        }
-      }
-    };
-
-    function renderUI() {
-      const t = translations[currentLang];
-      document.getElementById("t-master").textContent = t.master;
-      document.getElementById("t-region-big").textContent = t.regionBig;
-      document.getElementById("t-dir-lbl").textContent = t.dirLbl;
-      document.getElementById("t-dir-val").textContent = t.dirVal;
-      document.getElementById("t-price-lbl").textContent = t.priceLbl;
-      document.getElementById("t-price-val").textContent = t.priceVal;
-      document.getElementById("t-menu-lbl").textContent = t.menuLbl;
-      document.getElementById("t-sel-lbl").textContent = t.selLbl;
-      document.getElementById("t-usta-lbl").textContent = t.ustaLbl;
-      document.getElementById("t-usta-val").textContent = t.ustaVal;
-      document.getElementById("t-phone-lbl").textContent = t.phoneLbl;
-      document.getElementById("t-note").textContent = t.note;
-      document.getElementById("t-call-btn").textContent = t.callBtn;
-      document.getElementById("t-tg-btn").textContent = t.tgBtn;
-
-      document.querySelectorAll(".service-btn").forEach((btn) => {
-        const key = btn.getAttribute("data-key");
-        btn.textContent = t.services[key];
-        btn.classList.toggle("active", key === selectedKey);
-      });
-
-      const cleanSelected = t.services[selectedKey].replace(/^[^\s]+\s/, "");
-      document.getElementById("t-sel-val").textContent = cleanSelected;
-
-      document.getElementById("btn-uz").classList.toggle("active", currentLang === "uz");
-      document.getElementById("btn-ru").classList.toggle("active", currentLang === "ru");
-      document.getElementById("btn-en").classList.toggle("active", currentLang === "en");
-    }
-
-    function setLang(lang) {
-      currentLang = lang;
-      renderUI();
-    }
-
-    function selectService(key) {
-      selectedKey = key;
-      renderUI();
-    }
-
-    renderUI();
   </script>
 </body>
 </html>
