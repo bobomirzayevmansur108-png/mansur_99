@@ -1,107 +1,108 @@
 import os
-import time
 import threading
-from http.server import BaseHTTPRequestHandler, HTTPServer
+import time
+import urllib.request
+from flask import Flask
 import telebot
 from telebot import types
 
-BOT_TOKEN = os.environ.get("BOT_TOKEN", "9162722553:AAG7ykeixHrM9fzhq4ZFsvVOpp19Two_bMo")
-WEB_APP_URL = "https://bobomirzayevmansur108-png.github.io/mansur_99/"
-PHONE_NUMBER = "+998939703088"
-TG_LINK = "https://t.me/mansur300888"
+BOT_TOKEN = os.environ.get("BOT_TOKEN", "").strip()
+# Render manzilingizni o'zingiznikiga almashtiring (oxirida / bo'lmasin):
+RENDER_URL = os.environ.get("RENDER_URL", "https://ustalar-2026-bot.onrender.com").strip()
+# GitHub Pages Web App manzilingizni o'zingiznikiga almashtiring:
+WEBAPP_URL = os.environ.get("WEBAPP_URL", "https://username.github.io/index.html").strip()
 
 bot = telebot.TeleBot(BOT_TOKEN)
+flask_app = Flask(__name__)
 
 
-class HealthHandler(BaseHTTPRequestHandler):
-    def do_GET(self):
-        self.send_response(200)
-        self.send_header("Content-type", "text/plain; charset=utf-8")
-        self.end_headers()
-        self.wfile.write("Bot is running".encode("utf-8"))
-
-    def log_message(self, format, *args):
-        return
+@flask_app.route("/")
+def index_route():
+    return "OK - Bot uyg'oq"
 
 
-def run_web_server():
+def _ping_worker():
+    """Hech kim yozmasa ham bot uxlamasligi uchun har 4 daqiqada manzilga so'rov yuboradi."""
+    time.sleep(15)
+    while True:
+        try:
+            if RENDER_URL.startswith("http"):
+                req = urllib.request.Request(
+                    RENDER_URL,
+                    headers={"User-Agent": "KeepAliveBot/1.0"}
+                )
+                with urllib.request.urlopen(req, timeout=15) as resp:
+                    _ = resp.read()
+        except Exception as err:
+            print("Keep-alive ping:", err)
+        time.sleep(240)
+
+
+def start_always_awake():
     port = int(os.environ.get("PORT", 10000))
-    server = HTTPServer(("0.0.0.0", port), HealthHandler)
-    server.serve_forever()
+    threading.Thread(target=_ping_worker, daemon=True).start()
+    threading.Thread(
+        target=lambda: flask_app.run(host="0.0.0.0", port=port, use_reloader=False),
+        daemon=True
+    ).start()
+
+
+def build_main_keyboard():
+    markup = types.InlineKeyboardMarkup(row_width=1)
+    webapp_btn = types.InlineKeyboardButton(
+        text="🛠 Xizmatlar menyusini ochish",
+        web_app=types.WebAppInfo(url=WEBAPP_URL)
+    )
+    call_btn = types.InlineKeyboardButton(
+        text="📞 Ustaga bog'lanish (+998939703088)",
+        url="tel:+998939703088"
+    )
+    markup.add(webapp_btn, call_btn)
+    return markup
 
 
 @bot.message_handler(commands=["start"])
-def send_welcome(message):
-    markup = types.ReplyKeyboardMarkup(resize_keyboard=True)
-    web_app_btn = types.KeyboardButton(
-        text="📱 Ilovani ochish (Usta Mansur)",
-        web_app=types.WebAppInfo(url=WEB_APP_URL),
-    )
-    markup.add(web_app_btn)
-    markup.add(
-        types.KeyboardButton("⚡ Elektrik"),
-        types.KeyboardButton("🚿 Santexnik"),
-    )
-    markup.add(
-        types.KeyboardButton("🧱 Kafelchi"),
-        types.KeyboardButton("🎨 Bo'yoqchi"),
-    )
-    markup.add(
-        types.KeyboardButton("🏠 Tom / Gipsokarton"),
-        types.KeyboardButton("🪵 Pol / Eshik / Plotnik"),
-    )
-    markup.add(
-        types.KeyboardButton("🏗️ Fundament"),
-        types.KeyboardButton("🔥 Svarchik"),
-    )
-    markup.add(
-        types.KeyboardButton("🚪 Eshik/oyna"),
-        types.KeyboardButton("🛠️ Barcha xizmatlar"),
-    )
-    markup.add(types.KeyboardButton("📞 Bog'lanish"))
-
+def handle_start(message):
     text = (
-        "Assalomu alaykum! 👋\n"
-        "<b>Mansur usta — Qaraqalpog'iston (Qong'irot)</b>\n"
-        "Uy-joy remont xizmatlariga xush kelibsiz!\n\n"
-        "Kerakli xizmatni tanlang yoki pastdagi <b>«📱 Ilovani ochish»</b> tugmasini bosing. "
-        "Narx ish hajmiga qarab usta bilan kelishiladi."
+        "<b>Mansur usta — Qaraqalpogʻiston (Qongʻirot tumani)</b>\n"
+        "Barcha uy-joy remont xizmatlari\n\n"
+        "📞 Telefon: <code>+998939703088</code>\n"
+        "💬 Bot: @Ustalar_2026_bot\n\n"
+        "Kerakli bo'limni tanlang va usta bilan bevosita bog'laning."
     )
-    bot.send_message(message.chat.id, text, parse_mode="HTML", reply_markup=markup)
+    bot.send_message(
+        message.chat.id,
+        text,
+        parse_mode="HTML",
+        reply_markup=build_main_keyboard()
+    )
 
 
 @bot.message_handler(func=lambda m: True)
-def handle_text(message):
-    inline = types.InlineKeyboardMarkup()
-    inline.add(types.InlineKeyboardButton("💬 Telegramda yozish", url=TG_LINK))
-
-    info = (
-        f"<b>{message.text}</b>\n\n"
-        f"Usta: <b>Mansur usta</b> (Qaraqalpog'iston / Qong'irot)\n"
-        f"Telefon: <b>{PHONE_NUMBER}</b>\n"
-        f"Narx ish hajmiga qarab usta bilan kelishiladi."
+def handle_any_message(message):
+    text = (
+        "<b>Mansur usta — Qaraqalpogʻiston (Qongʻirot tumani)</b>\n"
+        "📞 Bog'lanish uchun: <code>+998939703088</code>\n"
+        "💬 Telegram: @Ustalar_2026_bot"
     )
-    bot.send_message(message.chat.id, info, parse_mode="HTML", reply_markup=inline)
+    bot.send_message(
+        message.chat.id,
+        text,
+        parse_mode="HTML",
+        reply_markup=build_main_keyboard()
+    )
 
 
-def start_polling_loop():
+if __name__ == "__main__":
+    start_always_awake()
     while True:
         try:
             bot.infinity_polling(
                 skip_pending=True,
-                interval=1,
-                timeout=20,
-                long_polling_timeout=20,
+                timeout=30,
+                long_polling_timeout=25
             )
-        except Exception as e:
-            err_str = str(e)
-            if "409" in err_str:
-                time.sleep(5)
-            else:
-                time.sleep(3)
-
-
-if __name__ == "__main__":
-    threading.Thread(target=run_web_server, daemon=True).start()
-    start_polling_loop()
-    
+        except Exception as err:
+            print("Polling qayta ulanmoqda:", err)
+            time.sleep(5)
+            
