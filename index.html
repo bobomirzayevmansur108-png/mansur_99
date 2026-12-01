@@ -25,9 +25,9 @@
     .btn-blue { background: #2563eb; color: #ffffff; }
     .media-item { background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 14px; padding: 12px; margin-bottom: 14px; }
     .media-label { font-size: 17px; font-weight: 800; margin-bottom: 8px; color: #0f172a; }
-    .media-item img, .media-item video { width: 100%; border-radius: 12px; display: block; max-height: 460px; object-fit: cover; }
+    .media-item img, .media-item video { width: 100%; border-radius: 12px; display: block; max-height: 460px; object-fit: cover; background: #000; }
     .media-item audio { width: 100%; margin-top: 6px; }
-    .hint { font-size: 14px; color: #475569; margin-top: 8px; line-height: 1.4; }
+    .empty-msg { font-size: 16px; color: #475569; font-weight: 600; padding: 10px 0; }
   </style>
 </head>
 <body>
@@ -39,7 +39,7 @@
       Kategoriyani tanlang va usta bilan to‘g‘ridan-to‘g‘ri bog‘laning.
     </p>
     <div class="note">
-      Karta yoki shaxsiy ma’lumot kiritish shart emas. Umumiy rasm, video va qo‘shiq/audio namunalar shu yerda.
+      Karta yoki shaxsiy ma’lumot kiritish shart emas. Barcha ish namunalari shu yerda.
     </div>
   </div>
 
@@ -60,11 +60,8 @@
   </div>
 
   <div class="card">
-    <div class="sec-title">Umumiy rasm, video va qo‘shiqlar</div>
+    <div class="sec-title">Ish namunalari (Rasm, Video, Qo‘shiq)</div>
     <div id="mediaList"></div>
-    <div class="hint">
-      Keyinchalik yangi rasm (.jpg/.png), video (.mp4) yoki qo‘shiq (.mp3) qo‘shish uchun faylni GitHub’dagi <b>mansur_99</b> papkasiga yuklab, pastdagi <b>MEDIA_ITEMS</b> ro‘yxatiga bitta qator qo‘shib qo‘yasiz.
-    </div>
   </div>
 
   <script>
@@ -78,15 +75,8 @@
       "Kamera / Signalizatsiya", "Tom / Gipsokarton", "Boshqa xizmatlar"
     ];
 
-    // UMUMIY RO'YXAT: rasm ("image"), video ("video") va qo'shiq/audio ("audio")
-    // Fayllarni GitHub (mansur_99) papkasiga yuklab, shu ro'yxatga qo'shib boravering:
     const MEDIA_ITEMS = [
-      { type: "video", title: "Remont ishi — Video namuna (1)", src: "video_1.mp4" },
-      { type: "image", title: "Usta Mansur — Logotip", src: "713.png" },
-      { type: "image", title: "Xona va pol remont namunasi", src: "679.jpg" },
-      { type: "image", title: "Usta Mansur", src: "450.png" }
-      // Qo'shiq qo'shish uchun quyidagidek qator qo'shing (masalan music_1.mp3 yuklasangiz):
-      // { type: "audio", title: "Qo‘shiq / Audio (1)", src: "music_1.mp3" },
+      // AUTO_MEDIA_START
     ];
 
     let selectedCategory = "Kafelchi";
@@ -113,6 +103,11 @@
     function renderMedia() {
       const box = document.getElementById("mediaList");
       box.innerHTML = "";
+
+      if (!MEDIA_ITEMS.length) {
+        box.innerHTML = '<div class="empty-msg">Hozircha rasm yoki video yuklanmagan. Tez orada qo‘shiladi.</div>';
+        return;
+      }
 
       MEDIA_ITEMS.forEach(item => {
         const wrap = document.createElement("div");
