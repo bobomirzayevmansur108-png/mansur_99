@@ -1,155 +1,201 @@
-<!DOCTYPE html>
-<html lang="uz">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Usta Mansur — Qoraqalpog‘iston</title>
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
-    body { background: #f2f4f8; color: #111827; padding: 14px; padding-bottom: 40px; }
-    .card { background: #ffffff; border-radius: 16px; padding: 16px; margin-bottom: 14px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
-    .title { font-size: 24px; font-weight: 800; color: #0f172a; }
-    .badge { display: inline-block; background: #facc15; color: #111827; font-weight: 800; font-size: 15px; padding: 6px 12px; border-radius: 10px; margin: 8px 0; }
-    .note { background: #dcfce7; border: 2px solid #16a34a; color: #14532d; padding: 12px; border-radius: 12px; font-size: 16px; font-weight: 700; margin-top: 8px; }
-    .sec-title { font-size: 20px; font-weight: 800; margin-bottom: 12px; color: #0f172a; }
-    .search-box { width: 100%; padding: 14px; font-size: 17px; border: 2px solid #cbd5e1; border-radius: 12px; margin-bottom: 12px; outline: none; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .cat-btn { background: #ffffff; border: 2px solid #cbd5e1; border-radius: 14px; padding: 14px 10px; font-size: 16px; font-weight: 800; color: #111827; cursor: pointer; text-align: center; }
-    .cat-btn.active { background: #1d4ed8; color: #ffffff; border-color: #1d4ed8; }
-    .contact-box { background: #ecfdf5; border: 2px solid #16a34a; border-radius: 16px; padding: 16px; margin-bottom: 14px; }
-    .phone-box { background: #ffffff; border: 2px solid #16a34a; border-radius: 12px; padding: 12px; text-align: center; font-size: 22px; font-weight: 900; color: #15803d; margin: 10px 0; }
-    .btn { display: block; width: 100%; text-align: center; text-decoration: none; font-size: 18px; font-weight: 800; padding: 14px; border-radius: 12px; border: none; cursor: pointer; margin-top: 10px; }
-    .btn-green { background: #16a34a; color: #ffffff; }
-    .btn-yellow { background: #facc15; color: #111827; }
-    .btn-blue { background: #2563eb; color: #ffffff; }
-    .media-item { background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 14px; padding: 12px; margin-bottom: 14px; }
-    .media-label { font-size: 17px; font-weight: 800; margin-bottom: 8px; color: #0f172a; }
-    .media-item img, .media-item video { width: 100%; border-radius: 12px; display: block; max-height: 460px; object-fit: cover; background: #000; }
-    .media-item audio { width: 100%; margin-top: 6px; }
-    .empty-msg { font-size: 16px; color: #475569; font-weight: 600; padding: 10px 0; }
-  </style>
-</head>
-<body>
+import os
+import json
+import time
+import base64
+import threading
+from http.server import HTTPServer, BaseHTTPRequestHandler
+import requests
+import telebot
+from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo
 
-  <div class="card">
-    <div class="title">Usta Mansur</div>
-    <div class="badge">Qoraqalpog‘iston</div>
-    <p style="font-size:17px; font-weight:600; line-height:1.4;">
-      Kategoriyani tanlang va usta bilan to‘g‘ridan-to‘g‘ri bog‘laning.
-    </p>
-    <div class="note">
-      Karta yoki shaxsiy ma’lumot kiritish shart emas. Barcha ish namunalari shu yerda.
-    </div>
-  </div>
+BOT_TOKEN = os.environ.get("BOT_TOKEN", "").strip()
+GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "").strip()
+GITHUB_REPO = os.environ.get("GITHUB_REPO", "bobomirzayevmansur108-png/mansur_99").strip()
+GITHUB_BRANCH = os.environ.get("GITHUB_BRANCH", "main").strip()
+WEBAPP_URL = os.environ.get("WEBAPP_URL", "https://bobomirzayevmansur108-png.github.io/mansur_99/").strip()
+ADMIN_ID = os.environ.get("ADMIN_ID", "").strip()
 
-  <div class="card">
-    <div class="sec-title">Xizmat kategoriyalari:</div>
-    <input id="searchInput" class="search-box" type="text" placeholder="Kategoriyani qidiring..." oninput="renderCategories()" />
-    <div id="catGrid" class="grid"></div>
-  </div>
+bot = telebot.TeleBot(BOT_TOKEN)
 
-  <div class="contact-box">
-    <div id="selectedCatTitle" style="font-size:21px; font-weight:900; color:#0f172a;">Kafelchi</div>
-    <div style="font-size:16px; font-weight:700; margin-top:6px;">Usta raqami:</div>
-    <div class="phone-box">+998939703088</div>
-    <div style="font-size:17px; font-weight:800;">Telegram: @usta_mansur_uz</div>
-    <a class="btn btn-green" href="tel:+998939703088">Qo‘ng‘iroq qilish</a>
-    <button class="btn btn-yellow" onclick="copyPhone()">Raqamni nusxalash</button>
-    <a class="btn btn-blue" href="https://t.me/usta_mansur_uz" target="_blank">Telegram’da yozish</a>
-  </div>
 
-  <div class="card">
-    <div class="sec-title">Ish namunalari (Rasm, Video, Qo‘shiq)</div>
-    <div id="mediaList"></div>
-  </div>
+class HealthHandler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(b"OK")
 
-  <script>
-    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-    if (tg) { tg.expand(); }
+    def log_message(self, format, *args):
+        return
 
-    const CATEGORIES = [
-      "Elektrik", "Santexnik", "Konditsioner", "Mebel yig‘ish",
-      "Bo‘yoqchi", "Kafelchi", "Qulf / Eshik", "Gaz / Kotyol",
-      "Umumiy tozalash", "Bog‘ / Hovli ishlari", "Yuk tashish / Usta",
-      "Kamera / Signalizatsiya", "Tom / Gipsokarton", "Boshqa xizmatlar"
-    ];
 
-    const MEDIA_ITEMS = [
-      // AUTO_MEDIA_START
-    ];
+def run_web_server():
+    port = int(os.environ.get("PORT", 10000))
+    server = HTTPServer(("0.0.0.0", port), HealthHandler)
+    server.serve_forever()
 
-    let selectedCategory = "Kafelchi";
 
-    function renderCategories() {
-      const q = (document.getElementById("searchInput").value || "").toLowerCase().trim();
-      const grid = document.getElementById("catGrid");
-      grid.innerHTML = "";
-
-      const filtered = CATEGORIES.filter(c => c.toLowerCase().includes(q));
-      filtered.forEach(cat => {
-        const btn = document.createElement("button");
-        btn.className = "cat-btn" + (cat === selectedCategory ? " active" : "");
-        btn.textContent = cat;
-        btn.onclick = () => {
-          selectedCategory = cat;
-          document.getElementById("selectedCatTitle").textContent = cat;
-          renderCategories();
-        };
-        grid.appendChild(btn);
-      });
+def github_headers():
+    return {
+        "Authorization": f"token {GITHUB_TOKEN}",
+        "Accept": "application/vnd.github.v3+json"
     }
 
-    function renderMedia() {
-      const box = document.getElementById("mediaList");
-      box.innerHTML = "";
 
-      if (!MEDIA_ITEMS.length) {
-        box.innerHTML = '<div class="empty-msg">Hozircha rasm yoki video yuklanmagan. Tez orada qo‘shiladi.</div>';
-        return;
-      }
+def upload_file_to_github(file_path, content_bytes, commit_msg):
+    url = f"https://api.github.com/repos/{GITHUB_REPO}/contents/{file_path}"
+    get_resp = requests.get(url, headers=github_headers(), params={"ref": GITHUB_BRANCH}, timeout=30)
+    sha = get_resp.json().get("sha") if get_resp.status_code == 200 else None
 
-      MEDIA_ITEMS.forEach(item => {
-        const wrap = document.createElement("div");
-        wrap.className = "media-item";
-
-        const label = document.createElement("div");
-        label.className = "media-label";
-        label.textContent = item.title;
-        wrap.appendChild(label);
-
-        if (item.type === "image") {
-          const img = document.createElement("img");
-          img.src = item.src;
-          img.alt = item.title;
-          wrap.appendChild(img);
-        } else if (item.type === "video") {
-          const vid = document.createElement("video");
-          vid.src = item.src;
-          vid.controls = true;
-          vid.playsInline = true;
-          wrap.appendChild(vid);
-        } else if (item.type === "audio") {
-          const aud = document.createElement("audio");
-          aud.src = item.src;
-          aud.controls = true;
-          wrap.appendChild(aud);
-        }
-
-        box.appendChild(wrap);
-      });
+    data = {
+        "message": commit_msg,
+        "content": base64.b64encode(content_bytes).decode("utf-8"),
+        "branch": GITHUB_BRANCH
     }
+    if sha:
+        data["sha"] = sha
 
-    function copyPhone() {
-      const num = "+998939703088";
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(num);
-      }
-      alert("Raqam nusxalandi: " + num);
+    put_resp = requests.put(url, headers=github_headers(), json=data, timeout=60)
+    return put_resp.status_code in (200, 201), put_resp.text
+
+
+def append_media_to_index(media_type, title, filename):
+    url = f"https://api.github.com/repos/{GITHUB_REPO}/contents/index.html"
+    resp = requests.get(url, headers=github_headers(), params={"ref": GITHUB_BRANCH}, timeout=30)
+    if resp.status_code != 200:
+        return False, f"index.html o'qilmadi: {resp.status_code}"
+
+    info = resp.json()
+    sha = info["sha"]
+    html_text = base64.b64decode(info["content"]).decode("utf-8")
+
+    raw_url = f"https://raw.githubusercontent.com/{GITHUB_REPO}/{GITHUB_BRANCH}/{filename}"
+    new_entry = json.dumps({"type": media_type, "title": title, "src": raw_url}, ensure_ascii=False)
+
+    marker = "// AUTO_MEDIA_START"
+    if marker in html_text:
+        updated_html = html_text.replace(marker, f"{marker}\n      {new_entry},", 1)
+    else:
+        return False, "index.html ichida AUTO_MEDIA_START belgisi topilmadi"
+
+    data = {
+        "message": f"Add media: {filename}",
+        "content": base64.b64encode(updated_html.encode("utf-8")).decode("utf-8"),
+        "sha": sha,
+        "branch": GITHUB_BRANCH
     }
+    put_resp = requests.put(url, headers=github_headers(), json=data, timeout=30)
+    return put_resp.status_code in (200, 201), put_resp.text
 
-    renderCategories();
-    renderMedia();
-  </script>
-</body>
-</html>
+
+def is_allowed_user(message):
+    if not ADMIN_ID:
+        return True
+    return str(message.from_user.id) == str(ADMIN_ID)
+
+
+@bot.message_handler(commands=["start"])
+def cmd_start(message):
+    kb = InlineKeyboardMarkup(row_width=1)
+    kb.add(
+        InlineKeyboardButton("🚀 XIZMATLAR MENYUSIGA O‘TISH (RASM / VIDEO / QO‘SHIQ)", web_app=WebAppInfo(url=WEBAPP_URL)),
+        InlineKeyboardButton("📲 USTA MANSUR BILAN BOG‘LANISH (+998939703088)", url="https://t.me/usta_mansur_uz")
+    )
+
+    text = (
+        "🟨 *USTA MANSUR — QORAQALPOG‘ISTON* 🟨\n"
+        "━━━━━━━━━━━━━━━━━━━━\n"
+        "🏗 *Barcha remont va qurilish xizmatlari*\n\n"
+        "🟢 *Karta yoki shaxsiy ma’lumot kiritish shart emas.*\n"
+        "🟡 *Narxlar usta bilan kelishiladi.*\n"
+        "🔵 *Tel:* `+998939703088`\n"
+        "🔵 *Telegram:* @usta_mansur_uz\n"
+        "━━━━━━━━━━━━━━━━━━━━\n"
+        "👇 *Pastdagi tugmalardan birini bosing:* 👇"
+    )
+    bot.send_message(message.chat.id, text, parse_mode="Markdown", reply_markup=kb)
+
+
+@bot.message_handler(commands=["id"])
+def cmd_id(message):
+    bot.reply_to(message, f"Sizning Telegram ID raqamingiz: `{message.from_user.id}`", parse_mode="Markdown")
+
+
+@bot.message_handler(content_types=["photo", "video", "audio", "voice", "document"])
+def handle_media(message):
+    if not is_allowed_user(message):
+        bot.reply_to(message, "❌ Kechirasiz, faqat usta rasm va video yuklay oladi.")
+        return
+
+    if not GITHUB_TOKEN:
+        bot.reply_to(message, "⚠️ Render sozlamalarida `GITHUB_TOKEN` kiritilmagan.", parse_mode="Markdown")
+        return
+
+    wait_msg = bot.reply_to(message, "⏳ Fayl yuklanmoqda, biroz kuting...")
+
+    try:
+        ts = int(time.time())
+        caption = (message.caption or "").strip()
+
+        if message.content_type == "photo":
+            file_id = message.photo[-1].file_id
+            media_type = "image"
+            ext = "jpg"
+            default_title = "Remont ishi — Foto namuna"
+        elif message.content_type == "video":
+            file_id = message.video.file_id
+            media_type = "video"
+            ext = "mp4"
+            default_title = "Remont ishi — Video namuna"
+        elif message.content_type in ("audio", "voice"):
+            file_id = message.audio.file_id if message.audio else message.voice.file_id
+            media_type = "audio"
+            ext = "mp3" if message.audio else "ogg"
+            default_title = "Qo‘shiq / Audio namuna"
+        else:
+            doc = message.document
+            mime = (doc.mime_type or "").lower()
+            orig_name = (doc.file_name or "").lower()
+            file_id = doc.file_id
+            if "video" in mime or orig_name.endswith(".mp4"):
+                media_type, ext, default_title = "video", "mp4", "Remont ishi — Video namuna"
+            elif "audio" in mime or orig_name.endswith((".mp3", ".ogg", ".m4a")):
+                media_type, ext, default_title = "audio", "mp3", "Qo‘shiq / Audio namuna"
+            elif "image" in mime or orig_name.endswith((".jpg", ".jpeg", ".png")):
+                media_type, ext, default_title = "image", "jpg", "Remont ishi — Foto namuna"
+            else:
+                bot.edit_message_text("❌ Faqat rasm, video yoki qo‘shiq (audio) yuboring.", message.chat.id, wait_msg.message_id)
+                return
+
+        file_info = bot.get_file(file_id)
+        if file_info.file_size and file_info.file_size > 19 * 1024 * 1024:
+            bot.edit_message_text("⚠️ Fayl hajmi 20 MB dan katta. Kichikroq video yuboring.", message.chat.id, wait_msg.message_id)
+            return
+
+        downloaded = bot.download_file(file_info.file_path)
+        filename = f"media_{ts}.{ext}"
+        title = caption if caption else default_title
+
+        ok_file, err_file = upload_file_to_github(filename, downloaded, f"Upload {filename}")
+        if not ok_file:
+            bot.edit_message_text(f"❌ GitHub‘ga yuklashda xato:\n{err_file[:200]}", message.chat.id, wait_msg.message_id)
+            return
+
+        ok_html, err_html = append_media_to_index(media_type, title, filename)
+        if not ok_html:
+            bot.edit_message_text(f"❌ Saytga ulashda xato:\n{err_html[:200]}", message.chat.id, wait_msg.message_id)
+            return
+
+        bot.edit_message_text(
+            f"✅ Tayyor! Saytga qo‘shildi:\n📌 *{title}*\n\nEndi menyuni ochib ko‘rishingiz mumkin.",
+            message.chat.id,
+            wait_msg.message_id,
+            parse_mode="Markdown"
+        )
+    except Exception as e:
+        bot.edit_message_text(f"❌ Xatolik yuz berdi: {e}", message.chat.id, wait_msg.message_id)
+
+
+if __name__ == "__main__":
+    threading.Thread(target=run_web_server, daemon=True).start()
+    bot.infinity_polling(timeout=60, long_polling_timeout=60)
+    
