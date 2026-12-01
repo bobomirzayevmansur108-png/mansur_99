@@ -1,1 +1,131 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mansur usta — Qaraqalpog'iston (Qong'irot)</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: Arial, sans-serif;
+      background: #111827;
+      color: #ffffff;
+    }
+    .card {
+      background: #1f2937;
+      border: 2px solid #374151;
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    h1 {
+      margin: 0 0 8px 0;
+      font-size: 24px;
+      font-weight: 800;
+      color: #facc15;
+    }
+    p {
+      margin: 6px 0;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .service-btn {
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 10px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .service-btn.active {
+      background: #16a34a;
+    }
+    .contact-box {
+      background: #064e3b;
+      border: 2px solid #10b981;
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+    .call-btn {
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      background: #22c55e;
+      color: #052e16;
+      font-size: 18px;
+      font-weight: 800;
+      padding: 14px;
+      border-radius: 12px;
+      margin-top: 10px;
+    }
+    .tg-btn {
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      background: #0ea5e9;
+      color: #ffffff;
+      font-size: 17px;
+      font-weight: 800;
+      padding: 13px;
+      border-radius: 12px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Mansur usta</h1>
+    <p><strong>Hudud:</strong> Qaraqalpog'iston, Qong'irot tumani</p>
+    <p><strong>Yo'nalish:</strong> Uy-joy remont va qurilish ishlari</p>
+    <p><strong>Narx:</strong> Ish hajmiga qarab usta bilan kelishiladi</p>
+  </div>
+
+  <div class="card">
+    <p><strong>Xizmat turini tanlang:</strong></p>
+    <div class="grid">
+      <button class="service-btn" onclick="selectService(this, 'Santexnika')">🚿 Santexnika</button>
+      <button class="service-btn" onclick="selectService(this, 'Elektrik')">⚡ Elektrik</button>
+      <button class="service-btn" onclick="selectService(this, 'Kafel')">🧱 Kafel</button>
+      <button class="service-btn" onclick="selectService(this, 'Pol va stiyashka')">🪵 Pol / Stiyashka</button>
+      <button class="service-btn" onclick="selectService(this, 'Patalok va gipsokarton')">🏠 Patalok / Gipsokarton</button>
+      <button class="service-btn" onclick="selectService(this, 'Tom, shifer va svarka')">🔨 Tom / Shifer / Svarka</button>
+      <button class="service-btn" onclick="selectService(this, 'Suvoq va malyar')">🎨 Suvoq / Malyar</button>
+      <button class="service-btn" onclick="selectService(this, 'Eshik, oyna va plotnik')">🚪 Eshik / Oyna / Plotnik</button>
+    </div>
+
+    <div class="contact-box">
+      <p id="selected-text"><strong>Tanlangan xizmat:</strong> Barcha remont xizmatlari</p>
+      <p><strong>Usta:</strong> Mansur usta (Qong'irot)</p>
+      <p><strong>Telefon:</strong> +998939703088</p>
+      <p>Narx kelishiladi. Telefon yoki Telegram orqali to'g'ridan-to'g'ri bog'laning.</p>
+      <a class="call-btn" href="tel:+998939703088">📞 Qo'ng'iroq qilish (+998939703088)</a>
+      <a class="tg-btn" href="https://t.me/usta_mansur_uz" target="_blank">💬 Telegramda yozish</a>
+    </div>
+  </div>
+
+  <script>
+    if (window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
+    }
+    function selectService(btn, name) {
+      document.querySelectorAll('.service-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('selected-text').innerHTML =
+        '<strong>Tanlangan xizmat:</strong> ' + name;
+    }
+  </script>
+</body>
+</html>
 
