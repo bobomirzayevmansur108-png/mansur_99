@@ -1,37 +1,37 @@
-import asyncio
 import os
-from aiogram import Bot, Dispatcher
-from aiogram.filters import CommandStart
-from aiogram.types import Message, ReplyKeyboardMarkup, KeyboardButton, WebAppInfo
+from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup, WebAppInfo
+from telegram.ext import ApplicationBuilder, CommandHandler, ContextTypes
 
-BOT_TOKEN = os.getenv("BOT_TOKEN", "YOUR_BOT_TOKEN_HERE")
-WEBAPP_URL = "https://mansur-99-1.onrender.com"
-
-bot = Bot(token=BOT_TOKEN)
-dp = Dispatcher()
+BOT_TOKEN = "9162722553:AAHq-a0hbHHhxjsUp5YlDXYgOUS8Ctj13cQ"
+WEB_APP_URL = os.getenv("WEB_APP_URL", "https://bobomirzayevmansur108-png.github.io/mansur_99/")
 
 
-def kb() -> ReplyKeyboardMarkup:
-    return ReplyKeyboardMarkup(
-        keyboard=[[KeyboardButton(text="📱 Usta Q Q", web_app=WebAppInfo(url=WEBAPP_URL))]],
-        resize_keyboard=True,
+async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    keyboard = [
+        [InlineKeyboardButton("🛠 Xizmatlar va Ustalar (Menyu)", web_app=WebAppInfo(url=WEB_APP_URL))],
+        [InlineKeyboardButton("📞 Usta bilan bog'lanish (+998939703088)", url="https://t.me/usta_mansur_uz")],
+    ]
+    reply_markup = InlineKeyboardMarkup(keyboard)
+
+    text = (
+        "🏠 <b>Usta Mansur — Qoraqalpog‘iston</b>\n"
+        "Barcha remont va qurilish xizmatlari.\n\n"
+        "✅ Karta yoki shaxsiy ma’lumot kiritish shart emas.\n"
+        "💬 Narxlar usta bilan kelishiladi.\n"
+        "📞 Raqam: <b>+998939703088</b>\n"
+        "✈️ Telegram: <b>@usta_mansur_uz</b>\n\n"
+        "Quyidagi tugmani bosib xizmatlarni ko‘ring:"
     )
+    await update.message.reply_text(text, parse_mode="HTML", reply_markup=reply_markup)
 
 
-@dp.message(CommandStart())
-async def start(message: Message) -> None:
-    await message.answer("Usta Q Q", reply_markup=kb())
-
-
-@dp.message()
-async def fallback(message: Message) -> None:
-    await message.answer("Usta Q Q", reply_markup=kb())
-
-
-async def main() -> None:
-    await dp.start_polling(bot)
+def main():
+    app = ApplicationBuilder().token(BOT_TOKEN).build()
+    app.add_handler(CommandHandler("start", start))
+    print("Bot ishga tushdi...")
+    app.run_polling()
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    main()
     
