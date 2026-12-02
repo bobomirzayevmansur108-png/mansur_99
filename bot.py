@@ -84,10 +84,14 @@ if __name__ == "__main__":
     threading.Thread(target=keep_alive, daemon=True).start()
     bot.remove_webhook()
     time.sleep(2)
-    bot.infinity_polling(
-        non_stop=True,
-        skip_pending=True,
-        timeout=30,
-        long_polling_timeout=25
-    )
-    
+    while True:
+        try:
+            bot.infinity_polling(
+                skip_pending=True,
+                timeout=30,
+                long_polling_timeout=25
+            )
+        except Exception as e:
+            print("Polling qayta ulanmoqda:", e)
+            time.sleep(5)
+            
