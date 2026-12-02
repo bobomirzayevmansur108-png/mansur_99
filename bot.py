@@ -15,72 +15,79 @@ app = Flask(__name__)
 
 
 @app.route("/")
-def home():
-    return "Bot ishlayapti"
+def index():
+    return "OK"
 
 
 def keep_alive():
-    time.sleep(10)
+    time.sleep(15)
     while True:
         try:
             if RENDER_URL.startswith("http"):
-                with urllib.request.urlopen(RENDER_URL, timeout=15) as resp:
-                    _ = resp.read()
-        except Exception as e:
-            print("Ping:", e)
+                with urllib.request.urlopen(RENDER_URL, timeout=15) as res:
+                    _ = res.read()
+        except Exception:
+            pass
         time.sleep(240)
 
 
-def run_web():
+def run_server():
     port = int(os.environ.get("PORT", 10000))
     app.run(host="0.0.0.0", port=port, use_reloader=False)
 
 
-def keyboard():
+def get_keyboard():
     markup = types.InlineKeyboardMarkup(row_width=1)
-    markup.add(
-        types.InlineKeyboardButton(
-            text="🛠 Xizmatlarni ochish",
-            web_app=types.WebAppInfo(url=WEBAPP_URL)
-        ),
-        types.InlineKeyboardButton(
-            text="📞 Ustaga bog'lanish (+998939703088)",
-            url="tel:+998939703088"
+    if WEBAPP_URL.startswith("https://"):
+        markup.add(
+            types.InlineKeyboardButton(
+                text="🛠 Xizmatlarni ochish",
+                web_app=types.WebAppInfo(url=WEBAPP_URL)
+            )
         )
-    )
     return markup
 
 
 @bot.message_handler(commands=["start"])
-def start_cmd(message):
+def start_message(message):
     text = (
         "<b>Mansur usta — Qaraqalpogʻiston (Qongʻirot tumani)</b>\n"
         "Barcha uy-joy remont xizmatlari\n\n"
-        "📞 Telefon: <code>+998939703088</code>\n"
+        "📞 Bog'lanish uchun telefon: <code>+998939703088</code>\n"
         "💬 Telegram: @Ustalar_2026_bot"
     )
-    bot.send_message(message.chat.id, text, parse_mode="HTML", reply_markup=keyboard())
+    bot.send_message(
+        message.chat.id,
+        text,
+        parse_mode="HTML",
+        reply_markup=get_keyboard()
+    )
 
 
 @bot.message_handler(func=lambda m: True)
-def any_msg(message):
+def any_message(message):
     text = (
         "<b>Mansur usta — Qaraqalpogʻiston (Qongʻirot tumani)</b>\n"
-        "📞 Bog'lanish: <code>+998939703088</code>\n"
+        "📞 Bog'lanish uchun telefon: <code>+998939703088</code>\n"
         "💬 Telegram: @Ustalar_2026_bot"
     )
-    bot.send_message(message.chat.id, text, parse_mode="HTML", reply_markup=keyboard())
+    bot.send_message(
+        message.chat.id,
+        text,
+        parse_mode="HTML",
+        reply_markup=get_keyboard()
+    )
 
 
-threading.Thread(target=run_web, daemon=True).start()
-threading.Thread(target=keep_alive, daemon=True).start()
-
-print("Bot ishga tushmoqda...")
-bot.remove_webhook()
-while True:
-    try:
-        bot.infinity_polling(skip_pending=True, timeout=30, long_polling_timeout=25)
-    except Exception as e:
-        print("Polling xatosi:", e)
-        time.sleep(5)
-        
+if __name__ == "__main__":
+    threading.Thread(target=run_server, daemon=True).start()
+    threading.Thread(target=keep_alive, daemon=True).start()
+    bot.remove_webhook()
+    time.sleep(2)
+    bot.infinity_polling(
+        non_stop=True,
+        skip_pending=True,
+        timeout=30,
+        long_polling_timeout=25
+    )
+    
