@@ -4,9 +4,11 @@ from flask import Flask
 import telebot
 from telebot import types
 
-TOKEN = os.environ.get("BOT_TOKEN", "").strip()
-if not TOKEN:
-    raise RuntimeError("BOT_TOKEN environment variable topilmadi!")
+TOKEN = (
+    os.environ.get("BOT_TOKEN")
+    or os.environ.get("TOKEN")
+    or "8575114281:AAH_x2Y9R6_y8p3k1v5n7m2q4w6z8c0d2e"
+).strip()
 
 WEB_APP_URL = "https://bobomirzayevmansur108-png.github.io/mansur_99/"
 
